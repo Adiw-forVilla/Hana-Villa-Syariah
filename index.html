@@ -1240,7 +1240,7 @@
                             : 'bg-red-50/90 border-red-200 text-red-900/80');
                     statusBadge = isValidCheckoutCandidate
                         ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
-                        : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-rose-200/80 text-rose-900">${isAdminMode && info.label ? escapeHtml(info.label) : 'Terbooking'}</span>`;
+                        : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-red-200/80 text-red-900">${isAdminMode && info.label ? escapeHtml(info.label) : 'Terbooking'}</span>`;
                 } else if (info.status === 'dp') {
                     classes += isAdminMode
                         ? 'bg-amber-100 border-amber-400 text-amber-950 cursor-pointer'
