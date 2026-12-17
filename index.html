@@ -55,12 +55,12 @@
     <header class="sticky top-0 z-30 bg-villa-charcoal/95 backdrop-blur border-b border-villa-gold/30 text-white shadow-md">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-                <!-- Secret Trigger Emblem (Click 5x within 3s to open Admin Login) -->
+                <!-- Secret Trigger Emblem (Click 5x within 3s or use #admin hash to open Admin Login) -->
                 <button type="button" id="brandEmblemTrigger" onclick="handleEmblemTap()"
                         aria-label="Emblem Hana Villa Syariah"
                         class="brand-badge w-14 h-14 rounded-full bg-villa-sand flex items-center justify-center shrink-0 shadow-md cursor-pointer focus:outline-none active:scale-95 transition overflow-hidden p-0">
-                    <img src="data:image/png;base64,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"
-                         alt="Logo Villa Syariah"
+                    <img src="https://placehold.co/112x112/2C241E/D6B682?text=HVS"
+                         alt="Logo Hana Villa Syariah"
                          style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1.5px solid #A88048;"
                          class="pointer-events-none" />
                 </button>
@@ -211,7 +211,7 @@
                 <span class="text-xs font-bold uppercase tracking-widest text-villa-gold">Kalender Malam Menginap &amp; Pricelist</span>
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold text-villa-charcoal mt-1">Pilih Tanggal Check-in &amp; Check-out</h2>
                 <p class="text-xs sm:text-sm text-stone-600 mt-1">
-                    Klik tanggal malam <strong>Check-in</strong> (14.00 WIB), lalu klik tanggal <strong>Check-out</strong> (12.00 WIB). Tanggal berstatus DP/Terbooking tetap dapat diklik sebagai tanggal <strong>Check-out</strong>.
+                    Klik tanggal malam <strong>Check-in</strong> (14.00 WIB), lalu klik tanggal <strong>Check-out</strong> (12.00 WIB). Tanggal berstatus DP/Terbooking tetap dapat diklik sebagai tanggal <strong>Check-out</strong> untuk pergantian tamu di hari yang sama.
                 </p>
             </div>
 
@@ -265,7 +265,7 @@
                     </button>
                 </div>
 
-                <!-- Quick Month Jump Pills (Jan - Des 2026 & Jan 2027) -->
+                <!-- Quick Month Jump Pills -->
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-3 mb-3 border-b border-stone-100 text-[11px]">
                     <span class="text-stone-400 font-medium shrink-0 mr-1">Loncat ke:</span>
                     <div id="monthJumpContainer" class="flex items-center gap-1.5 shrink-0"></div>
@@ -707,12 +707,12 @@
         // =========================================================================
         // 1. STATE, PIN SECURITY & CLOUD SYNC HELPERS
         // =========================================================================
-        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v6';
+        const STORAGE_KEY = 'hana_villa_syariah_schedule_state_v7';
         const PIN_STORAGE_KEY = 'hana_villa_syariah_admin_pin_v1';
         const CLOUD_URL_STORAGE_KEY = 'hana_villa_syariah_cloud_url_v1';
         const DEFAULT_ADMIN_PIN = '202688';
 
-        let memoryStorageFallback = null;
+        let memoryStorageFallback = {};
         let memoryPinFallback = DEFAULT_ADMIN_PIN;
         let memoryCloudUrlFallback = '';
 
@@ -733,7 +733,7 @@
         ];
         const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
-        // Bersihkan nilai harga dari tanda titik, koma, spasi, atau prefix Rupiah
+        // Membersihkan nilai harga dari titik, koma, spasi, atau prefix Rupiah
         // agar tidak berubah menjadi 0 atau NaN saat dikonversi.
         function parseCleanPrice(rawVal) {
             if (rawVal === undefined || rawVal === null || rawVal === '') return null;
@@ -777,6 +777,14 @@
             } catch (err) {}
         }
 
+        function safeStorageRemove(key) {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.removeItem(key);
+                }
+            } catch (err) {}
+        }
+
         function getAdminPin() {
             return safeStorageGet(PIN_STORAGE_KEY, memoryPinFallback) || DEFAULT_ADMIN_PIN;
         }
@@ -788,6 +796,10 @@
 
         function getCloudUrl() {
             return (safeStorageGet(CLOUD_URL_STORAGE_KEY, memoryCloudUrlFallback) || '').trim();
+        }
+
+        function getScriptUrl() {
+            return getCloudUrl();
         }
 
         function setCloudUrl(url) {
@@ -843,12 +855,16 @@
                     return normalizeScheduleMap(JSON.parse(raw));
                 } catch (err) {}
             }
-            return memoryStorageFallback ? normalizeScheduleMap(memoryStorageFallback) : null;
+            if (memoryStorageFallback && typeof memoryStorageFallback === 'object') {
+                return normalizeScheduleMap(memoryStorageFallback);
+            }
+            return {};
         }
 
         function writeStoredSchedule(data, shouldPushCloud = true) {
             const normalized = normalizeScheduleMap(data);
             scheduleData = normalized;
+            window.scheduleData = scheduleData;
             memoryStorageFallback = JSON.parse(JSON.stringify(normalized));
             safeStorageSet(STORAGE_KEY, JSON.stringify(normalized));
             if (shouldPushCloud && getCloudUrl()) {
@@ -876,14 +892,15 @@
                 return;
             }
             try {
-                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}_t=${Date.now()}`, { method: 'GET', cache: 'no-store' });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const payload = await res.json();
                 const remoteSchedule = payload && payload.schedule ? payload.schedule : payload;
                 if (remoteSchedule && typeof remoteSchedule === 'object') {
-                    // Gabungkan data lokal dengan data terbaru dari Google Sheets agar harga dari sheet prioritas
-                    const merged = Object.assign({}, scheduleData, normalizeScheduleMap(remoteSchedule));
-                    writeStoredSchedule(merged, false);
+                    // Selalu utamakan data terbaru dari Google Sheets (Jadwal_HVS)
+                    const normalizedRemote = normalizeScheduleMap(remoteSchedule);
+                    writeStoredSchedule(normalizedRemote, false);
                     renderCalendar();
                     recalculateCosts();
                     if (notify) showToast('Data jadwal & harga berhasil ditarik dari Google Sheets.');
@@ -900,7 +917,6 @@
                 return;
             }
             try {
-                // Sertakan field price, customPrice, dan guest agar kompatibel dengan berbagai versi Apps Script
                 const exportSchedule = {};
                 Object.keys(scheduleData).forEach(dateKey => {
                     const item = scheduleData[dateKey] || {};
@@ -946,7 +962,7 @@
                 }
 
                 const sep = url.includes('?') ? '&' : '?';
-                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(exportSchedule))}`;
+                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(exportSchedule))}&_t=${Date.now()}`;
                 if (getSyncUrl.length < 7500) {
                     const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
                     if (getRes.ok || postOk) {
@@ -964,63 +980,11 @@
             }
         }
 
-        // =========================================================================
-        // 2. INITIAL 2026 SCHEDULE DATA (NIGHT-BASED / MALAM MENGINAP)
-        // =========================================================================
-        function getDefaultSchedule() {
-            const data = {};
-
-            const setNight = (year, month1to12, day, status, label, note = '', isPriceSurge = false) => {
-                const key = formatDateKey(year, month1to12 - 1, day);
-                data[key] = {
-                    status,      // 'available' | 'dp' | 'booked'
-                    label,
-                    note,
-                    price: null,
-                    customPrice: null,
-                    isPriceSurge
-                };
-            };
-
-            const setNightSpan = (year, month1to12, startNight, endNight, status, label, note = '', isPriceSurge = false) => {
-                for (let d = startNight; d <= endNight; d++) {
-                    setNight(year, month1to12, d, status, label, note, isPriceSurge);
-                }
-            };
-
-            // September 2026
-            setNight(2026, 9, 4, 'booked', 'Dinda (4-5 Sep)', 'Lunas');
-            setNight(2026, 9, 8, 'booked', 'Siska (8-9 Sep)', 'Lunas');
-            setNight(2026, 9, 19, 'booked', 'Vita (19-20 Sep)', 'Lunas');
-            setNight(2026, 9, 26, 'booked', 'Eka Dian (26-27 Sep)', 'Lunas');
-
-            // Oktober 2026
-            setNightSpan(2026, 10, 3, 4, 'booked', 'Wildan P (3-5 Oct)', 'Lunas');
-            setNightSpan(2026, 10, 9, 10, 'booked', 'Pak Fikri (9-11 Oct)', 'Lunas');
-            setNight(2026, 10, 16, 'booked', 'Agent (16-17 Oct)', 'Lunas');
-            setNight(2026, 10, 17, 'booked', 'Aprillia (17-18 Oct)', 'Lunas');
-            setNight(2026, 10, 24, 'booked', 'Agent Aurel (24-25 Oct)', 'Lunas');
-            setNight(2026, 10, 29, 'booked', 'Aji (29-30 Oct)', 'Lunas');
-            setNight(2026, 10, 31, 'booked', 'Rianti (31 Oct-1 Nov)', 'Lunas');
-
-            // November 2026
-            setNight(2026, 11, 5, 'dp', 'Pak Yunus - DP (5-6 Nov)', 'DP 30% diterima');
-            setNight(2026, 11, 6, 'dp', 'Afiya Basalamah - DP (6-7 Nov)', 'DP 30% diterima');
-
-            // Desember 2026
-            setNight(2026, 12, 12, 'booked', 'Tamu Terbooking (12-13 Des)', 'CO 13 Des 12.00 WIB');
-            setNight(2026, 12, 13, 'booked', 'Wildhan Pratama Shodiq (13-14 Des)', 'Lunas');
-            setNight(2026, 12, 19, 'dp', 'Pipit Andriani - DP (19-20 Des)', 'DP 30% diterima');
-            setNightSpan(2026, 12, 20, 31, 'available', '', 'Periode Harga High Season', true);
-            setNight(2026, 12, 22, 'dp', 'Asss - DP (22-23 Des)', 'INV/HVS/2026/553 • CO 23 Des 12.00 WIB', true);
-
-            return data;
-        }
-
-        let scheduleData = readStoredSchedule() || getDefaultSchedule();
+        let scheduleData = readStoredSchedule();
+        window.scheduleData = scheduleData;
 
         // =========================================================================
-        // 3. DATE & PRICELIST HELPERS (PRIORITAS HARGA DARI GOOGLE SHEETS)
+        // 2. DATE & PRICELIST HELPERS (PRIORITAS HARGA DARI GOOGLE SHEETS)
         // =========================================================================
         function formatDateKey(year, month0to11, day) {
             const m = String(month0to11 + 1).padStart(2, '0');
@@ -1127,11 +1091,11 @@
             clearTimeout(window.__toastTimer);
             window.__toastTimer = setTimeout(() => {
                 box.classList.add('hidden');
-            }, 3800);
+            }, 4000);
         }
 
         // =========================================================================
-        // 4. CALENDAR RENDERING & MONTH NAVIGATION (WITHOUT RAW PRICE NUMBERS)
+        // 3. CALENDAR RENDERING & MONTH NAVIGATION (WITHOUT RAW PRICE NUMBERS)
         // =========================================================================
         function renderMonthJumpButtons() {
             const container = document.getElementById('monthJumpContainer');
@@ -1358,7 +1322,7 @@
         }
 
         // =========================================================================
-        // 5. DATE SELECTION & NIGHT-BASED VALIDATION
+        // 4. DATE SELECTION & NIGHT-BASED VALIDATION
         // =========================================================================
         function handleCalendarDateClick(dateStr) {
             if (isAdminMode) {
@@ -1449,7 +1413,7 @@
         }
 
         // =========================================================================
-        // 6. COST CALCULATOR & BOOKING SUBMISSION
+        // 5. COST CALCULATOR & BOOKING SUBMISSION
         // =========================================================================
         function computeStayNights() {
             if (!selectedCheckin || !selectedCheckout || selectedCheckout <= selectedCheckin) {
@@ -1536,6 +1500,10 @@
             document.getElementById('calcTotalTagihan').textContent = formatRupiah(totalTagihan);
             document.getElementById('calcDpAmount').textContent = formatRupiah(dpAmount);
             document.getElementById('calcRemainingAmount').textContent = formatRupiah(remainingAmount);
+        }
+
+        function updatePriceSummary() {
+            recalculateCosts();
         }
 
         function handleBookingSubmit(event) {
@@ -1682,7 +1650,7 @@
         }
 
         // =========================================================================
-        // 7. SECRET ADMIN TRIGGER, PIN AUTH & MANAGEMENT CONTROLS
+        // 6. SECRET ADMIN TRIGGER, PIN AUTH & MANAGEMENT CONTROLS
         // =========================================================================
         function handleEmblemTap() {
             if (isAdminMode) {
@@ -1756,6 +1724,7 @@
             renderCalendar();
             showToast('Anda telah keluar dari Mode Admin.');
         }
+
         function openResetConfirmModal() {
             if (!isAdminMode) return;
             document.getElementById('resetConfirmModal').classList.remove('hidden');
@@ -1775,37 +1744,45 @@
                 confirmBtn.textContent = 'Mereset...';
             }
 
-            // 1. Kosongkan state jadwal lokal sepenuhnya agar semua tanggal booked/DP/high season kembali tersedia
+            const adminPin = getAdminPin();
+            const scriptUrl = getScriptUrl();
+
+            // 1. Bersihkan scheduleData & cache jadwal di localStorage (mempertahankan URL /exec dan PIN admin)
             scheduleData = {};
+            window.scheduleData = scheduleData;
             memoryStorageFallback = {};
+            safeStorageRemove(STORAGE_KEY);
+
             try {
                 if (window.localStorage) {
-                    window.localStorage.removeItem(STORAGE_KEY);
+                    Object.keys(window.localStorage).forEach(key => {
+                        if (/schedule|jadwal|booking|cache|hvs/i.test(key) && !/url|script|exec|pin|admin/i.test(key)) {
+                            window.localStorage.removeItem(key);
+                        }
+                    });
                 }
             } catch (err) {}
 
-            // Reset pilihan tanggal di kalkulator
             selectedCheckin = null;
             selectedCheckout = null;
             syncInputsFromState();
 
-            const url = getCloudUrl();
             let cloudResetOk = false;
             let cloudAttempted = false;
 
-            // 2. Kirim perintah resetAll: true ke Google Apps Script (/exec)
-            if (url) {
+            // 2. Kirim payload { pin, resetAll: true, schedule: {} } ke Google Apps Script (/exec)
+            if (scriptUrl) {
                 cloudAttempted = true;
                 const resetPayload = {
-                    pin: getAdminPin(),
+                    pin: String(adminPin),
                     resetAll: true,
                     updatedAt: new Date().toISOString(),
                     schedule: {}
                 };
 
                 try {
-                    if (url.includes('firebaseio.com')) {
-                        const res = await fetch(url, {
+                    if (scriptUrl.includes('firebaseio.com')) {
+                        const res = await fetch(scriptUrl, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({})
@@ -1813,7 +1790,7 @@
                         cloudResetOk = res.ok;
                     } else {
                         try {
-                            const postRes = await fetch(url, {
+                            const postRes = await fetch(scriptUrl, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                                 body: JSON.stringify(resetPayload)
@@ -1825,13 +1802,20 @@
                             cloudResetOk = false;
                         }
 
-                        // Fallback GET ?action=sync&payload=... jika POST diblokir browser/iframe
-                        if (!cloudResetOk) {
-                            const sep = url.includes('?') ? '&' : '?';
-                            const getSyncUrl = `${url}${sep}action=sync&payload=${encodeURIComponent(JSON.stringify(resetPayload))}`;
+                        // Jalur GET cadangan (?action=sync&payload=...) bila POST tertahan atau perlu konfirmasi GET
+                        const sep = scriptUrl.includes('?') ? '&' : '?';
+                        const getSyncUrl = `${scriptUrl}${sep}action=sync&payload=${encodeURIComponent(JSON.stringify(resetPayload))}&_t=${Date.now()}`;
+                        if (getSyncUrl.length < 7800) {
                             const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
                             if (getRes.ok) {
-                                cloudResetOk = true;
+                                try {
+                                    const resJson = await getRes.json();
+                                    if (resJson && resJson.ok !== false) {
+                                        cloudResetOk = true;
+                                    }
+                                } catch (jsonErr) {
+                                    cloudResetOk = true;
+                                }
                             }
                         }
                     }
@@ -1852,16 +1836,31 @@
 
             // 4. Tampilkan notifikasi status yang jelas
             if (!cloudAttempted) {
-                showToast('Jadwal lokal berhasil di-reset bersih (semua tanggal kembali tersedia). URL /exec Cloud belum terhubung.');
+                showToast('Jadwal lokal berhasil di-reset bersih (semua tanggal termasuk booked kembali tersedia). Isi URL /exec untuk reset Google Sheets.');
             } else if (cloudResetOk) {
-                showToast('Berhasil! Seluruh jadwal (termasuk booked & harga kustom) di web dan Google Sheets telah di-reset bersih.');
+                showToast('Berhasil! Seluruh jadwal (termasuk booked & harga kustom) di web dan Google Sheets (Jadwal_HVS) telah di-reset bersih.');
             } else {
-                showToast('Jadwal lokal berhasil di-reset bersih, namun sinkronisasi reset ke Google Sheets gagal. Periksa URL /exec & versi Deploy Code.gs.');
+                showToast('Jadwal lokal ter-reset bersih, namun sinkronisasi reset ke Google Sheets gagal. Periksa URL /exec & versi Deploy Code.gs.');
             }
         }
 
         function resetAllScheduleData() {
             openResetConfirmModal();
+        }
+
+        function openAdminModal(dateStr) {
+            if (!isAdminMode) return;
+            const normKey = normalizeDateKey(dateStr);
+            const info = getNightEntry(normKey);
+
+            document.getElementById('adminTargetDate').value = normKey;
+            document.getElementById('adminModalDateLabel').textContent = `${formatIndoDate(normKey)} (${normKey})`;
+            document.getElementById('adminStatusSelect').value = info.status;
+            document.getElementById('adminLabelInput').value = info.label || '';
+            document.getElementById('adminNoteInput').value = info.note || '';
+            document.getElementById('adminPriceInput').value = info.price;
+            document.getElementById('adminPriceSurgeCheckbox').checked = Boolean(info.isPriceSurge);
+            document.getElementById('adminModal').classList.remove('hidden');
         }
 
         function closeAdminModal() {
@@ -1985,16 +1984,8 @@
             }
         }
 
-        function resetAllScheduleData() {
-            if (!isAdminMode) return;
-            scheduleData = getDefaultSchedule();
-            writeStoredSchedule(scheduleData);
-            resetDateSelection();
-            showToast('Data jadwal 2026 dikembalikan ke data awal.');
-        }
-
         // =========================================================================
-        // 8. INITIALIZATION
+        // 7. INITIALIZATION
         // =========================================================================
         window.addEventListener('hashchange', checkUrlHashForAdmin);
 
