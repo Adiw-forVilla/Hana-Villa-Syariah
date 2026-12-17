@@ -116,9 +116,9 @@
                         class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-villa-goldLight font-semibold border border-villa-gold/40 transition">
                     Sinkronisasi Cloud &amp; Ganti PIN
                 </button>
-                <button type="button" onclick="resetAllScheduleData()"
+                <button type="button" onclick="openResetConfirmModal()"
                         class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-rose-900/80 text-rose-200 font-semibold border border-rose-500/40 transition">
-                    Reset Data 2026
+                    Reset Jadwal Bersih
                 </button>
                 <button type="button" onclick="logoutAdminMode()"
                         class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">
@@ -659,6 +659,44 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Custom In-Page Reset Confirmation Modal (Safe for Google Sites iframe, no window.confirm) -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-black/70 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-2 border-rose-300 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Konfirmasi Tindakan Berbahaya</span>
+                    <h3 class="font-serif text-lg font-bold text-villa-charcoal">Reset Bersih Seluruh Jadwal?</h3>
+                </div>
+                <button type="button" onclick="closeResetConfirmModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs sm:text-sm text-rose-900 space-y-1.5 leading-relaxed">
+                <p><strong>Peringatan:</strong> Tindakan ini akan menghapus bersih:</p>
+                <ul class="list-disc pl-5 space-y-0.5 text-xs">
+                    <li>Semua tanggal berstatus <strong>BOOKED</strong> dan <strong>DP</strong></li>
+                    <li>Semua <strong>harga kustom</strong> dan penanda <strong>High Season</strong></li>
+                    <li>Semua nama penyewa privat &amp; catatan di web maupun Google Sheets (<code>Jadwal_HVS</code>)</li>
+                </ul>
+                <p class="text-[11px] text-rose-700 pt-1">
+                    URL <code>/exec</code> Google Apps Script dan PIN Admin Anda <strong>tetap dipertahankan</strong>.
+                </p>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeResetConfirmModal()"
+                        class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold text-xs sm:text-sm transition">
+                    Batal
+                </button>
+                <button type="button" id="confirmResetBtn" onclick="executeResetAllScheduleData()"
+                        class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                    Ya, Reset Semua
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1714,21 +1752,116 @@
             closeAdminModal();
             closeBulkPriceModal();
             closeAdminSettingsModal();
+            closeResetConfirmModal();
             renderCalendar();
             showToast('Anda telah keluar dari Mode Admin.');
         }
-
-        function openAdminModal(dateStr) {
+        function openResetConfirmModal() {
             if (!isAdminMode) return;
-            const info = getNightEntry(dateStr);
-            document.getElementById('adminTargetDate').value = dateStr;
-            document.getElementById('adminModalDateLabel').textContent = `Malam ${formatIndoDate(dateStr)}`;
-            document.getElementById('adminStatusSelect').value = info.status;
-            document.getElementById('adminLabelInput').value = info.label;
-            document.getElementById('adminNoteInput').value = info.note || '';
-            document.getElementById('adminPriceInput').value = getNightRate(dateStr);
-            document.getElementById('adminPriceSurgeCheckbox').checked = Boolean(info.isPriceSurge);
-            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+        }
+
+        async function executeResetAllScheduleData() {
+            if (!isAdminMode) return;
+
+            const confirmBtn = document.getElementById('confirmResetBtn');
+            const originalText = confirmBtn ? confirmBtn.textContent : 'Ya, Reset Semua';
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Mereset...';
+            }
+
+            // 1. Kosongkan state jadwal lokal sepenuhnya agar semua tanggal booked/DP/high season kembali tersedia
+            scheduleData = {};
+            memoryStorageFallback = {};
+            try {
+                if (window.localStorage) {
+                    window.localStorage.removeItem(STORAGE_KEY);
+                }
+            } catch (err) {}
+
+            // Reset pilihan tanggal di kalkulator
+            selectedCheckin = null;
+            selectedCheckout = null;
+            syncInputsFromState();
+
+            const url = getCloudUrl();
+            let cloudResetOk = false;
+            let cloudAttempted = false;
+
+            // 2. Kirim perintah resetAll: true ke Google Apps Script (/exec)
+            if (url) {
+                cloudAttempted = true;
+                const resetPayload = {
+                    pin: getAdminPin(),
+                    resetAll: true,
+                    updatedAt: new Date().toISOString(),
+                    schedule: {}
+                };
+
+                try {
+                    if (url.includes('firebaseio.com')) {
+                        const res = await fetch(url, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({})
+                        });
+                        cloudResetOk = res.ok;
+                    } else {
+                        try {
+                            const postRes = await fetch(url, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify(resetPayload)
+                            });
+                            if (postRes.ok) {
+                                cloudResetOk = true;
+                            }
+                        } catch (postErr) {
+                            cloudResetOk = false;
+                        }
+
+                        // Fallback GET ?action=sync&payload=... jika POST diblokir browser/iframe
+                        if (!cloudResetOk) {
+                            const sep = url.includes('?') ? '&' : '?';
+                            const getSyncUrl = `${url}${sep}action=sync&payload=${encodeURIComponent(JSON.stringify(resetPayload))}`;
+                            const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
+                            if (getRes.ok) {
+                                cloudResetOk = true;
+                            }
+                        }
+                    }
+                } catch (err) {
+                    cloudResetOk = false;
+                }
+            }
+
+            if (confirmBtn) {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = originalText;
+            }
+
+            // 3. Tutup modal & render ulang kalender dan kalkulator sehingga semua tanggal bersih (available)
+            closeResetConfirmModal();
+            renderCalendar();
+            recalculateCosts();
+
+            // 4. Tampilkan notifikasi status yang jelas
+            if (!cloudAttempted) {
+                showToast('Jadwal lokal berhasil di-reset bersih (semua tanggal kembali tersedia). URL /exec Cloud belum terhubung.');
+            } else if (cloudResetOk) {
+                showToast('Berhasil! Seluruh jadwal (termasuk booked & harga kustom) di web dan Google Sheets telah di-reset bersih.');
+            } else {
+                showToast('Jadwal lokal berhasil di-reset bersih, namun sinkronisasi reset ke Google Sheets gagal. Periksa URL /exec & versi Deploy Code.gs.');
+            }
+        }
+
+        function resetAllScheduleData() {
+            openResetConfirmModal();
         }
 
         function closeAdminModal() {
