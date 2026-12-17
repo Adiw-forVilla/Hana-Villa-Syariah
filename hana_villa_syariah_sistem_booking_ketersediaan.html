@@ -143,7 +143,7 @@
                     Reservasi Mudah, Transparan &amp; Sesuai Kaidah Syariah di Kota Batu
                 </h2>
                 <p class="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
-                    Berlokasi di <strong>Jl. Lesti Utara Gg. Makam, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311</strong>. Lihat ketersediaan malam menginap secara langsung, cek tarif harian sesuai musim/hari, hitung DP 50%, dan kirim detail booking ke WhatsApp pengelola.
+                    Berlokasi di <strong>Jl. Lesti Utara Gg. Makam, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311</strong>. Lihat ketersediaan malam menginap secara langsung, cek tarif harian sesuai musim/hari, hitung DP 30% atau Pembayaran Lunas, dan kirim detail booking ke WhatsApp pengelola.
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs">
@@ -282,7 +282,7 @@
                     <div class="text-[11px] font-bold uppercase tracking-wider text-villa-gold py-1">Sab</div>
                 </div>
 
-                <!-- Calendar Cells Grid -->
+                <!-- Calendar Cells Grid (Clean without raw night price numbers) -->
                 <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
 
                 <!-- Active Bookings / DP List for Viewed Month -->
@@ -433,7 +433,7 @@
 
             <form onsubmit="submitAdminPinLogin(event)" class="space-y-3.5 text-xs sm:text-sm">
                 <p class="text-stone-600 text-xs leading-relaxed">
-                    Masukkan <strong>PIN Admin Hana Villa Syariah</strong> untuk mengelola jadwal booking, status DP/Lunas, harga harian, dan sinkronisasi Google Sites.
+                    Masukkan <strong>PIN Admin Hana Villa Syariah</strong> untuk mengelola jadwal booking, status DP/Lunas, harga harian, dan sinkronisasi Google Sheets.
                 </p>
                 <div>
                     <label for="adminPinInput" class="block font-semibold text-stone-700 mb-1">PIN Admin</label>
@@ -457,6 +457,33 @@
     </div>
 
     <!-- Booking Summary / Invoice Modal -->
+    <div id="invoiceModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Ringkasan Reservasi</span>
+                    <h3 id="invRefCode" class="font-serif text-lg font-bold text-villa-charcoal">INV/HVS/2026/000</h3>
+                </div>
+                <button type="button" onclick="closeInvoiceModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <div id="invBodyDetails" class="bg-villa-cream border border-villa-sand rounded-2xl p-4 space-y-1.5 text-xs sm:text-sm text-stone-700"></div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" onclick="copyInvoiceSummary()"
+                        class="flex-1 py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs sm:text-sm border border-stone-300 transition">
+                    Salin Ringkasan
+                </button>
+                <a id="whatsappSendLink" href="#" target="_blank" rel="noopener noreferrer"
+                   class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm text-center shadow transition">
+                    Kirim via WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Admin Single-Date Editor Modal -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
@@ -483,20 +510,20 @@
                 </div>
 
                 <div>
-                    <label for="adminLabelInput" class="block font-semibold text-stone-700 mb-1">Nama Tamu</label>
+                    <label for="adminLabelInput" class="block font-semibold text-stone-700 mb-1">Nama Tamu (Privat Admin)</label>
                     <input type="text" id="adminLabelInput" placeholder="Contoh: Wildhan Pratama Shodiq"
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                 </div>
 
                 <div>
                     <label for="adminNoteInput" class="block font-semibold text-stone-700 mb-1">Catatan Admin (Opsional)</label>
-                    <input type="text" id="adminNoteInput" placeholder="Contoh: DP 500rb via BCA, 2 Mobil"
+                    <input type="text" id="adminNoteInput" placeholder="Contoh: DP 30% via BCA, 2 Mobil"
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                 </div>
 
                 <div>
                     <label for="adminPriceInput" class="block font-semibold text-stone-700 mb-1">Tarif Malam Ini (Rp)</label>
-                    <input type="number" id="adminPriceInput" min="0" step="50000" required
+                    <input type="text" id="adminPriceInput" inputmode="numeric" required
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         <button type="button" onclick="document.getElementById('adminPriceInput').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
@@ -507,7 +534,7 @@
 
                 <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
                     <input type="checkbox" id="adminPriceSurgeCheckbox" class="accent-villa-gold">
-                    <span>Tandai tanggal ini sebagai <strong>Harga High Season</strong> (tampil di kalender &amp; rincian tanpa angka nominal khusus)</span>
+                    <span>Tandai tanggal ini sebagai <strong>Harga High Season</strong> (tampil di kalender &amp; rincian tanpa angka nominal ke publik)</span>
                 </label>
 
                 <div class="flex gap-2.5 pt-2">
@@ -549,7 +576,7 @@
 
                 <div>
                     <label for="bulkNightPrice" class="block font-semibold text-stone-700 mb-1">Tarif Baru per Malam (Rp)</label>
-                    <input type="number" id="bulkNightPrice" min="0" step="50000" required placeholder="Contoh: 950000"
+                    <input type="text" id="bulkNightPrice" inputmode="numeric" required placeholder="Contoh: 950000"
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         <button type="button" onclick="document.getElementById('bulkNightPrice').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
@@ -580,7 +607,7 @@
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-stone-200 pb-3">
                 <div>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Integrasi Google Sites &amp; Keamanan</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Integrasi Google Sheets &amp; Keamanan</span>
                     <h3 class="font-serif text-lg font-bold text-villa-charcoal">Sinkronisasi Cloud &amp; Ganti PIN</h3>
                 </div>
                 <button type="button" onclick="closeAdminSettingsModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
@@ -591,16 +618,15 @@
             <form onsubmit="saveAdminSettings(event)" class="space-y-4 text-xs sm:text-sm">
                 <div class="space-y-2">
                     <label for="cloudEndpointInput" class="block font-semibold text-stone-700">
-                        URL JSON Sinkronisasi Cloud (Opsional — Google Apps Script / Firebase REST)
+                        URL Web App Google Apps Script (/exec) atau Endpoint JSON
                     </label>
                     <input type="url" id="cloudEndpointInput"
-                           placeholder="https://script.google.com/macros/s/.../exec atau https://...firebaseio.com/schedule.json"
+                           placeholder="https://script.google.com/macros/s/.../exec"
                            class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
                     <div class="bg-villa-cream border border-villa-sand rounded-2xl p-3 text-[11px] text-stone-600 space-y-1 leading-relaxed">
-                        <strong class="text-villa-charcoal block">Panduan Singkat Google Sites Real-Time:</strong>
-                        <p>1. Buat Google Sheets / Google Apps Script Web App (atau Firebase Realtime DB) yang mendukung metode <code>GET</code> (baca JSON) dan <code>POST/PUT</code> (simpan JSON).</p>
-                        <p>2. Tempel URL endpoint di atas lalu simpan. Setiap perubahan jadwal dari HP admin akan otomatis tersinkron ke semua pengunjung yang membuka halaman Google Sites.</p>
-                        <p>3. Jika dikosongkan, data tetap tersimpan aman di penyimpanan lokal browser perangkat ini.</p>
+                        <strong class="text-villa-charcoal block">Sinkronisasi Jadwal_HVS:</strong>
+                        <p>1. Tempel URL deployment Web App Google Apps Script (<code>/exec</code>) yang terhubung ke tab <code>Jadwal_HVS</code>.</p>
+                        <p>2. Setiap kali Anda mengubah tarif atau status jadwal di Mode Admin, data akan disinkronkan ke Google Sheets dan dibaca ulang saat halaman dimuat atau di-refresh.</p>
                     </div>
                 </div>
 
@@ -643,7 +669,7 @@
         // =========================================================================
         // 1. STATE, PIN SECURITY & CLOUD SYNC HELPERS
         // =========================================================================
-        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v5';
+        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v6';
         const PIN_STORAGE_KEY = 'hana_villa_syariah_admin_pin_v1';
         const CLOUD_URL_STORAGE_KEY = 'hana_villa_syariah_cloud_url_v1';
         const DEFAULT_ADMIN_PIN = '202688';
@@ -668,6 +694,32 @@
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
         ];
         const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        // Bersihkan nilai harga dari tanda titik, koma, spasi, atau prefix Rupiah
+        // agar tidak berubah menjadi 0 atau NaN saat dikonversi.
+        function parseCleanPrice(rawVal) {
+            if (rawVal === undefined || rawVal === null || rawVal === '') return null;
+            if (typeof rawVal === 'number') {
+                return Number.isFinite(rawVal) && rawVal > 0 ? Math.round(rawVal) : null;
+            }
+            const digitsOnly = String(rawVal).replace(/[^0-9]/g, '');
+            if (!digitsOnly) return null;
+            const parsed = Number(digitsOnly);
+            return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
+        }
+
+        function normalizeDateKey(rawKey) {
+            if (!rawKey) return '';
+            const trimmed = String(rawKey).trim();
+            const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
+            if (match) {
+                const y = match[1];
+                const m = String(Number(match[2])).padStart(2, '0');
+                const d = String(Number(match[3])).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            return trimmed;
+        }
 
         function safeStorageGet(key, fallback) {
             try {
@@ -706,19 +758,61 @@
             updateCloudStatusIndicators();
         }
 
+        // Menormalkan satu entri jadwal dari lokal maupun respons Google Sheets (Jadwal_HVS)
+        // sehingga nilai harga terbaru dari sheet selalu terdeteksi dengan benar.
+        function normalizeScheduleEntry(dateKey, rawEntry) {
+            const entry = (rawEntry && typeof rawEntry === 'object') ? rawEntry : {};
+            const cleanedPrice = parseCleanPrice(
+                entry.price !== undefined ? entry.price
+                : entry.customPrice !== undefined ? entry.customPrice
+                : entry.rate !== undefined ? entry.rate
+                : entry.harga
+            );
+
+            const hasSheetPrice = cleanedPrice !== null;
+            const status = entry.status || 'available';
+            const label = entry.label !== undefined ? entry.label : (entry.guest || '');
+            const note = entry.note || '';
+            const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
+                ? entry.isPriceSurge
+                : (/high\s*season/i.test(String(note)) || /high\s*season/i.test(String(entry.season || '')));
+
+            return {
+                status,
+                label,
+                note,
+                price: hasSheetPrice ? cleanedPrice : null,
+                customPrice: hasSheetPrice ? cleanedPrice : null,
+                isPriceSurge
+            };
+        }
+
+        function normalizeScheduleMap(rawMap) {
+            const result = {};
+            if (!rawMap || typeof rawMap !== 'object') return result;
+            Object.keys(rawMap).forEach(k => {
+                const normKey = normalizeDateKey(k);
+                if (!normKey) return;
+                result[normKey] = normalizeScheduleEntry(normKey, rawMap[k]);
+            });
+            return result;
+        }
+
         function readStoredSchedule() {
             const raw = safeStorageGet(STORAGE_KEY, null);
             if (raw) {
                 try {
-                    return JSON.parse(raw);
+                    return normalizeScheduleMap(JSON.parse(raw));
                 } catch (err) {}
             }
-            return memoryStorageFallback ? JSON.parse(JSON.stringify(memoryStorageFallback)) : null;
+            return memoryStorageFallback ? normalizeScheduleMap(memoryStorageFallback) : null;
         }
 
         function writeStoredSchedule(data, shouldPushCloud = true) {
-            memoryStorageFallback = JSON.parse(JSON.stringify(data));
-            safeStorageSet(STORAGE_KEY, JSON.stringify(data));
+            const normalized = normalizeScheduleMap(data);
+            scheduleData = normalized;
+            memoryStorageFallback = JSON.parse(JSON.stringify(normalized));
+            safeStorageSet(STORAGE_KEY, JSON.stringify(normalized));
             if (shouldPushCloud && getCloudUrl()) {
                 pushToCloudEndpoint(false);
             }
@@ -730,10 +824,10 @@
             const adminText = document.getElementById('adminCloudStatusText');
             if (url) {
                 if (badge) badge.classList.remove('hidden');
-                if (adminText) adminText.textContent = 'Penyimpanan: Cloud JSON Aktif + Lokal';
+                if (adminText) adminText.textContent = 'Penyimpanan: Google Sheets (Jadwal_HVS) + Lokal';
             } else {
                 if (badge) badge.classList.add('hidden');
-                if (adminText) adminText.textContent = 'Penyimpanan: Lokal Browser (Isi URL Cloud untuk sinkron multi-perangkat)';
+                if (adminText) adminText.textContent = 'Penyimpanan: Lokal Browser (Isi URL /exec untuk sinkron Google Sheets)';
             }
         }
 
@@ -749,14 +843,15 @@
                 const payload = await res.json();
                 const remoteSchedule = payload && payload.schedule ? payload.schedule : payload;
                 if (remoteSchedule && typeof remoteSchedule === 'object') {
-                    scheduleData = remoteSchedule;
-                    writeStoredSchedule(scheduleData, false);
+                    // Gabungkan data lokal dengan data terbaru dari Google Sheets agar harga dari sheet prioritas
+                    const merged = Object.assign({}, scheduleData, normalizeScheduleMap(remoteSchedule));
+                    writeStoredSchedule(merged, false);
                     renderCalendar();
                     recalculateCosts();
-                    if (notify) showToast('Data jadwal berhasil ditarik dari Cloud.');
+                    if (notify) showToast('Data jadwal & harga berhasil ditarik dari Google Sheets.');
                 }
             } catch (err) {
-                if (notify) showToast('Gagal menarik data dari Cloud. Periksa URL / izin CORS.');
+                if (notify) showToast('Gagal menarik data dari Cloud. Periksa URL /exec atau izin akses.');
             }
         }
 
@@ -767,24 +862,39 @@
                 return;
             }
             try {
+                // Sertakan field price, customPrice, dan guest agar kompatibel dengan berbagai versi Apps Script
+                const exportSchedule = {};
+                Object.keys(scheduleData).forEach(dateKey => {
+                    const item = scheduleData[dateKey] || {};
+                    const resolvedPrice = getNightRate(dateKey);
+                    exportSchedule[dateKey] = {
+                        status: item.status || 'available',
+                        price: resolvedPrice,
+                        customPrice: resolvedPrice,
+                        guest: item.label || '',
+                        label: item.label || '',
+                        note: item.note || '',
+                        isPriceSurge: Boolean(item.isPriceSurge)
+                    };
+                });
+
                 const payloadObj = {
                     pin: getAdminPin(),
                     updatedAt: new Date().toISOString(),
-                    schedule: scheduleData
+                    schedule: exportSchedule
                 };
 
                 if (url.includes('firebaseio.com')) {
                     const res = await fetch(url, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(scheduleData)
+                        body: JSON.stringify(exportSchedule)
                     });
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
                     return;
                 }
 
-                // Kirim via POST standar jika memungkinkan, lalu kirim juga via GET parameter agar Apps Script doGet/doPost tahan redirect/CORS
                 let postOk = false;
                 try {
                     const res = await fetch(url, {
@@ -798,15 +908,15 @@
                 }
 
                 const sep = url.includes('?') ? '&' : '?';
-                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(scheduleData))}`;
+                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(exportSchedule))}`;
                 if (getSyncUrl.length < 7500) {
                     const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
                     if (getRes.ok || postOk) {
-                        if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                        if (notify) showToast('Data jadwal & harga berhasil tersimpan ke Google Sheets.');
                         return;
                     }
                 } else if (postOk) {
-                    if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                    if (notify) showToast('Data jadwal & harga berhasil tersimpan ke Google Sheets.');
                     return;
                 }
 
@@ -828,6 +938,7 @@
                     status,      // 'available' | 'dp' | 'booked'
                     label,
                     note,
+                    price: null,
                     customPrice: null,
                     isPriceSurge
                 };
@@ -855,20 +966,15 @@
             setNight(2026, 10, 31, 'booked', 'Rianti (31 Oct-1 Nov)', 'Lunas');
 
             // November 2026
-            setNight(2026, 11, 5, 'dp', 'Pak Yunus - DP (5-6 Nov)', 'DP diterima');
-            setNight(2026, 11, 6, 'dp', 'Afiya Basalamah - DP (6-7 Nov)', 'DP diterima');
+            setNight(2026, 11, 5, 'dp', 'Pak Yunus - DP (5-6 Nov)', 'DP 30% diterima');
+            setNight(2026, 11, 6, 'dp', 'Afiya Basalamah - DP (6-7 Nov)', 'DP 30% diterima');
 
             // Desember 2026
-            // 12-13 Des -> Malam 12 Des terbooking (CO 13 Des 12.00 WIB)
             setNight(2026, 12, 12, 'booked', 'Tamu Terbooking (12-13 Des)', 'CO 13 Des 12.00 WIB');
-            // 13-14 Des -> Malam 13 Des terbooking a/n Wildhan Pratama Shodiq (CI 13 Des 14.00, CO 14 Des 12.00)
             setNight(2026, 12, 13, 'booked', 'Wildhan Pratama Shodiq (13-14 Des)', 'Lunas');
-            // 19-20 Des -> Malam 19 Des DP a/n Pipit Andriani (CO 20 Des 12.00 WIB)
-            setNight(2026, 12, 19, 'dp', 'Pipit Andriani - DP (19-20 Des)', 'DP Rp 500.000');
-            // 20-31 Des -> Periode Harga High Season tanpa menampilkan angka nominal high season secara terbuka
+            setNight(2026, 12, 19, 'dp', 'Pipit Andriani - DP (19-20 Des)', 'DP 30% diterima');
             setNightSpan(2026, 12, 20, 31, 'available', '', 'Periode Harga High Season', true);
-            // 22-23 Des -> Malam 22 Des DP a/n Asss (INV/HVS/2026/553, CO 23 Des 12.00 WIB)
-            setNight(2026, 12, 22, 'dp', 'Asss - DP (22-23 Des)', 'INV/HVS/2026/553 • Ffyfdgg • WA 0852258855', true);
+            setNight(2026, 12, 22, 'dp', 'Asss - DP (22-23 Des)', 'INV/HVS/2026/553 • CO 23 Des 12.00 WIB', true);
 
             return data;
         }
@@ -876,7 +982,7 @@
         let scheduleData = readStoredSchedule() || getDefaultSchedule();
 
         // =========================================================================
-        // 3. DATE & PRICELIST HELPERS
+        // 3. DATE & PRICELIST HELPERS (PRIORITAS HARGA DARI GOOGLE SHEETS)
         // =========================================================================
         function formatDateKey(year, month0to11, day) {
             const m = String(month0to11 + 1).padStart(2, '0');
@@ -885,7 +991,7 @@
         }
 
         function parseDateKey(dateStr) {
-            const [y, m, d] = dateStr.split('-').map(Number);
+            const [y, m, d] = normalizeDateKey(dateStr).split('-').map(Number);
             return new Date(y, m - 1, d);
         }
 
@@ -908,32 +1014,19 @@
         }
 
         function formatRupiah(amount) {
-            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+            const clean = parseCleanPrice(amount);
+            return 'Rp ' + Number(clean !== null ? clean : 0).toLocaleString('id-ID');
         }
 
-        function formatCompactPrice(amount) {
-            if (amount >= 1000000) {
-                const val = amount / 1000000;
-                return (Number.isInteger(val) ? val : val.toFixed(1).replace('.', ',')) + 'Jt';
-            }
-            return Math.round(amount / 1000) + 'rb';
-        }
-
+        // Tarif dasar harian:
+        // Senin - Kamis: Rp 800.000/malam
+        // Jumat & Minggu: Rp 950.000/malam
+        // Sabtu: Rp 1.200.000/malam
         function getDefaultNightRate(dateStr) {
             const dt = parseDateKey(dateStr);
-            const month1to12 = dt.getMonth() + 1;
-            const day = dt.getDate();
-            const dow = dt.getDay();
-
-            if ((month1to12 === 12 && day >= 20) || (month1to12 === 1 && day <= 2)) {
-                return 1500000;
-            }
-            if (dow === 6) {
-                return 1200000;
-            }
-            if (dow === 5 || dow === 0) {
-                return 950000;
-            }
+            const dow = dt.getDay(); // 0 = Minggu, 6 = Sabtu
+            if (dow === 6) return 1200000;
+            if (dow === 5 || dow === 0) return 950000;
             return 800000;
         }
 
@@ -944,26 +1037,46 @@
             return (month1to12 === 12 && day >= 20) || (month1to12 === 1 && day <= 2);
         }
 
+        // Fungsi utama pembacaan tarif per malam:
+        // Prioritas 1: Nilai harga yang tersimpan dari Google Sheets / admin (selama > 0).
+        // Prioritas 2: Tarif dasar sesuai hari dalam kalender.
+        function getNightRate(dateStr) {
+            const normKey = normalizeDateKey(dateStr);
+            const rawEntry = scheduleData[normKey];
+            if (rawEntry) {
+                const sheetPrice = parseCleanPrice(
+                    rawEntry.price !== undefined ? rawEntry.price
+                    : rawEntry.customPrice !== undefined ? rawEntry.customPrice
+                    : rawEntry.rate !== undefined ? rawEntry.rate
+                    : rawEntry.harga
+                );
+                if (sheetPrice !== null) {
+                    return sheetPrice;
+                }
+            }
+            return getDefaultNightRate(normKey);
+        }
+
         function getNightEntry(dateStr) {
-            const entry = scheduleData[dateStr] || {
+            const normKey = normalizeDateKey(dateStr);
+            const entry = scheduleData[normKey] || {
                 status: 'available',
                 label: '',
                 note: '',
+                price: null,
                 customPrice: null,
-                isPriceSurge: isDefaultSurgeDate(dateStr)
+                isPriceSurge: isDefaultSurgeDate(normKey)
             };
-            const price = (typeof entry.customPrice === 'number' && !Number.isNaN(entry.customPrice))
-                ? entry.customPrice
-                : getDefaultNightRate(dateStr);
+            const price = getNightRate(normKey);
             const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
                 ? entry.isPriceSurge
-                : isDefaultSurgeDate(dateStr);
+                : isDefaultSurgeDate(normKey);
 
             return {
                 status: entry.status || 'available',
                 label: entry.label || '',
                 note: entry.note || '',
-                customPrice: entry.customPrice,
+                customPrice: parseCleanPrice(entry.price ?? entry.customPrice),
                 isPriceSurge,
                 price
             };
@@ -980,13 +1093,12 @@
         }
 
         // =========================================================================
-        // 4. CALENDAR RENDERING & MONTH NAVIGATION
+        // 4. CALENDAR RENDERING & MONTH NAVIGATION (WITHOUT RAW PRICE NUMBERS)
         // =========================================================================
         function renderMonthJumpButtons() {
             const container = document.getElementById('monthJumpContainer');
             container.innerHTML = '';
 
-            // Show Jan - Dec 2026 + Jan 2027
             const targets = [];
             for (let m = 0; m < 12; m++) {
                 targets.push({ year: 2026, month: m, label: `${MONTH_NAMES[m].slice(0, 3)} 26` });
@@ -1024,8 +1136,6 @@
         }
 
         function findFirstOccupiedNightInRange(checkinStr, checkoutStr) {
-            // Only checks nights [checkinStr, checkoutStr - 1].
-            // checkoutStr itself is morning check-out (12.00 WIB) and is allowed even if booked/DP.
             let cursor = parseDateKey(checkinStr);
             const end = parseDateKey(checkoutStr);
             while (cursor < end) {
@@ -1061,7 +1171,6 @@
             const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
             const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-            // Leading blank cells
             for (let i = 0; i < firstDayOfMonth; i++) {
                 const spacer = document.createElement('div');
                 spacer.className = 'h-20 sm:h-24 rounded-2xl bg-stone-50/50 border border-dashed border-stone-200/60';
@@ -1155,7 +1264,6 @@
                 return;
             }
 
-            // Group consecutive nights with the same status & booking label into clean date ranges
             const groupedRanges = [];
             occupiedNights.forEach(item => {
                 const lastGroup = groupedRanges[groupedRanges.length - 1];
@@ -1193,6 +1301,7 @@
                     ? `${startDt.getDate()} ${MONTH_NAMES[startDt.getMonth()].slice(0, 3)} ${startDt.getFullYear()}`
                     : `${startDt.getDate()}–${endDt.getDate()} ${MONTH_NAMES[endDt.getMonth()].slice(0, 3)} ${endDt.getFullYear()}`;
                 const checkoutDisplay = `CO ${formatShortDayMonth(shiftDateKey(group.endNightStr, 1))} (12.00 WIB)`;
+                // Nama penyewa hanya ditampilkan di Mode Admin; di tampilan publik tetap privat
                 const adminPrivateRow = isAdminMode
                     ? `<div class="truncate text-[11px] font-semibold mt-0.5 opacity-90">${escapeHtml(group.label || '-')}${group.note ? ` • ${escapeHtml(group.note)}` : ''}</div>`
                     : '';
@@ -1221,7 +1330,6 @@
 
             const clickedInfo = getNightEntry(dateStr);
 
-            // Step 1: Choosing Check-in (or starting a fresh range after both dates were selected)
             if (!selectedCheckin || (selectedCheckin && selectedCheckout)) {
                 if (clickedInfo.status !== 'available') {
                     const coDateStr = shiftDateKey(dateStr, 1);
@@ -1241,7 +1349,6 @@
                 return;
             }
 
-            // Step 2: Choosing Check-out
             if (dateStr <= selectedCheckin) {
                 if (clickedInfo.status !== 'available') {
                     showToast(`Malam ${formatIndoDate(dateStr)} tidak tersedia untuk Check-in.`);
@@ -1255,8 +1362,6 @@
                 return;
             }
 
-            // Check only stay nights strictly before Check-out date [selectedCheckin, dateStr - 1].
-            // dateStr itself is morning check-out (12.00 WIB) and is allowed even if booked/DP.
             const occupiedNight = findFirstOccupiedNightInRange(selectedCheckin, dateStr);
             if (occupiedNight) {
                 showToast(`Tidak dapat melewati malam ${formatIndoDate(occupiedNight)} karena sudah terisi.`);
@@ -1323,6 +1428,7 @@
             while (cursor < end) {
                 const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
                 const info = getNightEntry(key);
+                const nightRate = getNightRate(key);
                 if (info.status !== 'available') {
                     hasConflict = true;
                 }
@@ -1330,9 +1436,9 @@
                     dateStr: key,
                     labelDate: formatIndoDate(key),
                     isPriceSurge: info.isPriceSurge,
-                    price: info.price
+                    price: nightRate
                 });
-                totalTagihan += info.price;
+                totalTagihan += nightRate;
                 cursor.setDate(cursor.getDate() + 1);
             }
 
@@ -1406,7 +1512,7 @@
                 showToast('Tanggal yang dipilih memiliki konflik malam terisi.');
                 return;
             }
-            
+
             const guestName = document.getElementById('guestName').value.trim();
             const guestPhone = document.getElementById('guestPhone').value.trim();
             const guestDetails = document.getElementById('guestDetails').value.trim();
@@ -1416,17 +1522,18 @@
             const payNow = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.3);
             const balanceDue = Math.max(0, totalTagihan - payNow);
             const nextStatus = scheme === 'LUNAS' ? 'booked' : 'dp';
-            const statusLabel = scheme === 'LUNAS' ? 'Pembayaran Lunas (100%)' : 'DP 30% (Pelunasan saat Check-in)';
+            const statusLabel = scheme === 'LUNAS' ? 'Pembayaran Lunas' : 'DP 30%';
 
-            // Update only actual stay nights [selectedCheckin, selectedCheckout - 1].
-            // Check-out day itself is NOT marked occupied so another guest can check in at 14.00 WIB.
             nights.forEach(n => {
                 const prev = scheduleData[n.dateStr] || {};
+                const keptPrice = getNightRate(n.dateStr);
                 scheduleData[n.dateStr] = {
                     status: nextStatus,
-                    label: `${guestName} (${scheme})`,
+                    label: `${guestName} (${statusLabel})`,
                     note: guestNotes || `${guestDetails} • WA ${guestPhone}`,
-                    customPrice: prev.customPrice ?? null
+                    price: keptPrice,
+                    customPrice: keptPrice,
+                    isPriceSurge: Boolean(prev.isPriceSurge)
                 };
             });
             writeStoredSchedule(scheduleData);
@@ -1445,9 +1552,9 @@
                 <div class="flex justify-between gap-2"><span>Durasi:</span><span class="font-semibold text-right">${nights.length} Malam</span></div>
                 <div class="border-t border-stone-300/80 my-1.5"></div>
                 <div class="flex justify-between gap-2"><span>Total Tagihan:</span><strong class="text-villa-charcoal">${formatRupiah(totalTagihan)}</strong></div>
-                <div class="flex justify-between gap-2"><span>Nominal Bayar (${scheme}):</span><strong class="text-amber-800">${formatRupiah(payNow)}</strong></div>
+                <div class="flex justify-between gap-2"><span>Nominal Bayar (${statusLabel}):</span><strong class="text-amber-800">${formatRupiah(payNow)}</strong></div>
                 <div class="flex justify-between gap-2"><span>Sisa Pelunasan:</span><span class="font-semibold">${formatRupiah(balanceDue)}</span></div>
-                <div class="flex justify-between gap-2"><span>Status:</span><span class="font-bold text-villa-charcoal">${statusLabel}</span></div>
+                <div class="flex justify-between gap-2"><span>Skema Pembayaran:</span><span class="font-bold text-villa-charcoal">${statusLabel}</span></div>
                 ${guestNotes ? `<div class="pt-1 text-xs text-stone-500">Catatan: ${escapeHtml(guestNotes)}</div>` : ''}
             `;
 
@@ -1474,8 +1581,8 @@
                 nightlyBreakdownText,
                 "",
                 `*Total Tagihan:* ${formatRupiah(totalTagihan)}`,
-                `*Skema Bayar:* ${statusLabel}`,
-                `*Nominal Transfer Sekarang:* ${formatRupiah(payNow)}`,
+                `*Skema Pembayaran:* ${statusLabel}`,
+                `*Nominal Bayar Sekarang:* ${formatRupiah(payNow)}`,
                 `*Sisa Pelunasan:* ${formatRupiah(balanceDue)}`,
                 "*Rekening Resmi:* Bank BCA 0886358428 a/n ADI WIJAYA",
                 guestNotes ? `*Catatan:* ${guestNotes}` : "",
@@ -1490,7 +1597,7 @@
                 `Check-in: ${ciText}`,
                 `Check-out: ${coText} (${nights.length} Malam)`,
                 `Total Tagihan: ${formatRupiah(totalTagihan)}`,
-                `Bayar (${statusLabel}): ${formatRupiah(payNow)} | Sisa: ${formatRupiah(balanceDue)}`,
+                `Skema Pembayaran: ${statusLabel} (${formatRupiah(payNow)} | Sisa: ${formatRupiah(balanceDue)})`,
                 `Rekening BCA: 0886358428 a/n ADI WIJAYA`
             ].join('\n');
 
@@ -1499,7 +1606,6 @@
 
             document.getElementById('invoiceModal').classList.remove('hidden');
 
-            // Reset date selection after recording booking on calendar
             selectedCheckin = null;
             selectedCheckout = null;
             syncInputsFromState();
@@ -1523,7 +1629,7 @@
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                showToast('Ringkasan / invoice berhasil disalin ke clipboard.');
+                showToast('Ringkasan berhasil disalin ke clipboard.');
             } catch (err) {
                 showToast('Tidak dapat menyalin otomatis. Silakan salin teks secara manual.');
             }
@@ -1620,7 +1726,7 @@
             document.getElementById('adminStatusSelect').value = info.status;
             document.getElementById('adminLabelInput').value = info.label;
             document.getElementById('adminNoteInput').value = info.note || '';
-            document.getElementById('adminPriceInput').value = info.price;
+            document.getElementById('adminPriceInput').value = getNightRate(dateStr);
             document.getElementById('adminPriceSurgeCheckbox').checked = Boolean(info.isPriceSurge);
             document.getElementById('adminModal').classList.remove('hidden');
         }
@@ -1632,18 +1738,24 @@
         function saveAdminDateSettings(event) {
             event.preventDefault();
             if (!isAdminMode) return;
-            const dateStr = document.getElementById('adminTargetDate').value;
+            const dateStr = normalizeDateKey(document.getElementById('adminTargetDate').value);
+            const prev = scheduleData[dateStr] || {};
             const status = document.getElementById('adminStatusSelect').value;
             const label = document.getElementById('adminLabelInput').value.trim();
             const note = document.getElementById('adminNoteInput').value.trim();
-            const priceVal = Number(document.getElementById('adminPriceInput').value);
+            const rawPriceInput = document.getElementById('adminPriceInput').value;
+            const cleanedPrice = parseCleanPrice(rawPriceInput);
+            const finalPrice = cleanedPrice !== null
+                ? cleanedPrice
+                : (parseCleanPrice(prev.price ?? prev.customPrice) || getDefaultNightRate(dateStr));
             const isPriceSurge = Boolean(document.getElementById('adminPriceSurgeCheckbox').checked);
 
             scheduleData[dateStr] = {
                 status,
-                label: status === 'available' ? '' : label,
-                note: status === 'available' ? '' : note,
-                customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                label: status === 'available' ? '' : (label || prev.label || ''),
+                note: note || prev.note || '',
+                price: finalPrice,
+                customPrice: finalPrice,
                 isPriceSurge
             };
             writeStoredSchedule(scheduleData);
@@ -1651,7 +1763,7 @@
             closeAdminModal();
             renderCalendar();
             recalculateCosts();
-            showToast(`Jadwal & tarif malam ${formatIndoDate(dateStr)} berhasil disimpan.`);
+            showToast(`Jadwal & tarif malam ${formatIndoDate(dateStr)} (${formatRupiah(finalPrice)}) berhasil disimpan.`);
         }
 
         function openBulkPriceModal() {
@@ -1674,11 +1786,15 @@
             if (!isAdminMode) return;
             const startStr = document.getElementById('bulkStartDate').value;
             const endStr = document.getElementById('bulkEndDate').value;
-            const priceVal = Number(document.getElementById('bulkNightPrice').value);
+            const cleanedPrice = parseCleanPrice(document.getElementById('bulkNightPrice').value);
             const isPriceSurge = Boolean(document.getElementById('bulkPriceSurgeCheckbox').checked);
 
             if (!startStr || !endStr || endStr < startStr) {
                 showToast('Tanggal akhir harus sama atau setelah tanggal awal.');
+                return;
+            }
+            if (cleanedPrice === null) {
+                showToast('Masukkan nominal tarif valid (lebih dari 0).');
                 return;
             }
 
@@ -1688,10 +1804,11 @@
 
             while (cursor <= end) {
                 const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-                const prev = scheduleData[key] || { status: 'available', label: '', note: '', customPrice: null, isPriceSurge: false };
+                const prev = scheduleData[key] || { status: 'available', label: '', note: '', price: null, customPrice: null, isPriceSurge: false };
                 scheduleData[key] = {
                     ...prev,
-                    customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                    price: cleanedPrice,
+                    customPrice: cleanedPrice,
                     isPriceSurge
                 };
                 updatedCount += 1;
@@ -1702,7 +1819,7 @@
             closeBulkPriceModal();
             renderCalendar();
             recalculateCosts();
-            showToast(`Tarif & status ${isPriceSurge ? 'Harga High Season ' : ''}diterapkan ke ${updatedCount} malam.`);
+            showToast(`Tarif ${formatRupiah(cleanedPrice)} ${isPriceSurge ? '(Harga High Season) ' : ''}diterapkan ke ${updatedCount} malam.`);
         }
 
         function openAdminSettingsModal() {
