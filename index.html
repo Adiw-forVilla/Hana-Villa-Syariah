@@ -148,19 +148,24 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs">
                     <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div class="text-villa-goldLight font-semibold">Weekday (Sen–Kam)</div>
+                        <div class="text-villa-goldLight font-semibold">Senin – Kamis</div>
                         <div class="text-white font-bold text-sm mt-0.5">Rp 800.000</div>
                         <div class="text-stone-400 text-[11px]">per malam</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div class="text-villa-goldLight font-semibold">Weekend (Jum &amp; Min)</div>
+                        <div class="text-villa-goldLight font-semibold">Jumat &amp; Minggu</div>
                         <div class="text-white font-bold text-sm mt-0.5">Rp 950.000</div>
                         <div class="text-stone-400 text-[11px]">per malam</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div class="text-villa-goldLight font-semibold">Sabtu (Peak)</div>
+                        <div class="text-villa-goldLight font-semibold">Sabtu (Weekend)</div>
                         <div class="text-white font-bold text-sm mt-0.5">Rp 1.200.000</div>
                         <div class="text-stone-400 text-[11px]">per malam</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30">
+                        <div class="text-amber-300 font-semibold">Periode Libur / Peak</div>
+                        <div class="text-amber-200 font-bold text-sm mt-0.5">Harga High Season</div>
+                        <div class="text-amber-200/75 text-[11px]">Hubungi Admin / Sesuai Periode Libur</div>
                     </div>
                 </div>
             </div>
@@ -225,6 +230,9 @@
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-400"></span> Terbooking
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400"></span> Harga High Season
                 </span>
             </div>
         </div>
@@ -335,7 +343,7 @@
                             <span id="calcTotalTagihan" class="text-villa-charcoal">Rp 0</span>
                         </div>
                         <div class="flex justify-between text-amber-800 font-semibold">
-                            <span>DP 50% (Tanda Jadi)</span>
+                            <span>DP 30% (Tanda Jadi)</span>
                             <span id="calcDpAmount">Rp 0</span>
                         </div>
                         <div class="flex justify-between text-stone-600">
@@ -371,11 +379,11 @@
                         <div class="grid grid-cols-2 gap-2.5">
                             <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-300 hover:border-villa-gold cursor-pointer text-xs sm:text-sm bg-stone-50/60">
                                 <input type="radio" name="paymentScheme" value="DP" checked onchange="recalculateCosts()" class="accent-villa-gold">
-                                <span><strong>DP 50%</strong> (Pelunasan saat CI)</span>
+                                <span><strong>DP 30%</strong> (Pelunasan saat CI)</span>
                             </label>
                             <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-300 hover:border-villa-gold cursor-pointer text-xs sm:text-sm bg-stone-50/60">
                                 <input type="radio" name="paymentScheme" value="LUNAS" onchange="recalculateCosts()" class="accent-villa-gold">
-                                <span><strong>Lunas 100%</strong></span>
+                                <span><strong>Pembayaran Lunas</strong></span>
                             </label>
                         </div>
                     </div>
@@ -491,11 +499,16 @@
                     <input type="number" id="adminPriceInput" min="0" step="50000" required
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                     <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" onclick="document.getElementById('adminPriceInput').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 750.000</button>
-                        <button type="button" onclick="document.getElementById('adminPriceInput').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.000.000</button>
+                        <button type="button" onclick="document.getElementById('adminPriceInput').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
+                        <button type="button" onclick="document.getElementById('adminPriceInput').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 950.000</button>
                         <button type="button" onclick="document.getElementById('adminPriceInput').value=1200000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.200.000</button>
                     </div>
                 </div>
+
+                <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input type="checkbox" id="adminPriceSurgeCheckbox" class="accent-villa-gold">
+                    <span>Tandai tanggal ini sebagai <strong>Harga High Season</strong> (tampil di kalender &amp; rincian tanpa angka nominal khusus)</span>
+                </label>
 
                 <div class="flex gap-2.5 pt-2">
                     <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
@@ -536,14 +549,19 @@
 
                 <div>
                     <label for="bulkNightPrice" class="block font-semibold text-stone-700 mb-1">Tarif Baru per Malam (Rp)</label>
-                    <input type="number" id="bulkNightPrice" min="0" step="50000" required placeholder="Contoh: 1500000"
+                    <input type="number" id="bulkNightPrice" min="0" step="50000" required placeholder="Contoh: 950000"
                            class="w-full px-3 py-2 rounded-xl border border-stone-300">
                     <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 750.000</button>
-                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.000.000</button>
+                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
+                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 950.000</button>
                         <button type="button" onclick="document.getElementById('bulkNightPrice').value=1200000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.200.000</button>
-                        </div>
+                    </div>
                 </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input type="checkbox" id="bulkPriceSurgeCheckbox" class="accent-villa-gold">
+                    <span>Tandai rentang ini sebagai <strong>Harga High Season</strong></span>
+                </label>
 
                 <div class="flex gap-2.5 pt-2">
                     <button type="button" onclick="closeBulkPriceModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
@@ -625,7 +643,7 @@
         // =========================================================================
         // 1. STATE, PIN SECURITY & CLOUD SYNC HELPERS
         // =========================================================================
-        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v4';
+        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v5';
         const PIN_STORAGE_KEY = 'hana_villa_syariah_admin_pin_v1';
         const CLOUD_URL_STORAGE_KEY = 'hana_villa_syariah_cloud_url_v1';
         const DEFAULT_ADMIN_PIN = '202688';
@@ -749,20 +767,52 @@
                 return;
             }
             try {
-                const method = url.includes('firebaseio.com') ? 'PUT' : 'POST';
-                const bodyPayload = url.includes('firebaseio.com')
-                    ? JSON.stringify(scheduleData)
-                    : JSON.stringify({ updatedAt: new Date().toISOString(), schedule: scheduleData });
+                const payloadObj = {
+                    pin: getAdminPin(),
+                    updatedAt: new Date().toISOString(),
+                    schedule: scheduleData
+                };
 
-                const res = await fetch(url, {
-                    method,
-                    headers: { 'Content-Type': 'application/json' },
-                    body: bodyPayload
-                });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                if (url.includes('firebaseio.com')) {
+                    const res = await fetch(url, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(scheduleData)
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                    return;
+                }
+
+                // Kirim via POST standar jika memungkinkan, lalu kirim juga via GET parameter agar Apps Script doGet/doPost tahan redirect/CORS
+                let postOk = false;
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payloadObj)
+                    });
+                    postOk = res.ok;
+                } catch (postErr) {
+                    postOk = false;
+                }
+
+                const sep = url.includes('?') ? '&' : '?';
+                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(scheduleData))}`;
+                if (getSyncUrl.length < 7500) {
+                    const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
+                    if (getRes.ok || postOk) {
+                        if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                        return;
+                    }
+                } else if (postOk) {
+                    if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                    return;
+                }
+
+                throw new Error('Sync request rejected');
             } catch (err) {
-                if (notify) showToast('Gagal mengirim ke Cloud. Data tetap tersimpan di lokal browser.');
+                if (notify) showToast('Gagal mengirim ke Cloud. Periksa URL /exec, izin akses Anyone, dan PIN Apps Script.');
             }
         }
 
@@ -772,19 +822,20 @@
         function getDefaultSchedule() {
             const data = {};
 
-            const setNight = (year, month1to12, day, status, label, note = '') => {
+            const setNight = (year, month1to12, day, status, label, note = '', isPriceSurge = false) => {
                 const key = formatDateKey(year, month1to12 - 1, day);
                 data[key] = {
                     status,      // 'available' | 'dp' | 'booked'
                     label,
                     note,
-                    customPrice: null
+                    customPrice: null,
+                    isPriceSurge
                 };
             };
 
-            const setNightSpan = (year, month1to12, startNight, endNight, status, label, note = '') => {
+            const setNightSpan = (year, month1to12, startNight, endNight, status, label, note = '', isPriceSurge = false) => {
                 for (let d = startNight; d <= endNight; d++) {
-                    setNight(year, month1to12, d, status, label, note);
+                    setNight(year, month1to12, d, status, label, note, isPriceSurge);
                 }
             };
 
@@ -814,6 +865,10 @@
             setNight(2026, 12, 13, 'booked', 'Wildhan Pratama Shodiq (13-14 Des)', 'Lunas');
             // 19-20 Des -> Malam 19 Des DP a/n Pipit Andriani (CO 20 Des 12.00 WIB)
             setNight(2026, 12, 19, 'dp', 'Pipit Andriani - DP (19-20 Des)', 'DP Rp 500.000');
+            // 20-31 Des -> Periode Harga High Season tanpa menampilkan angka nominal high season secara terbuka
+            setNightSpan(2026, 12, 20, 31, 'available', '', 'Periode Harga High Season', true);
+            // 22-23 Des -> Malam 22 Des DP a/n Asss (INV/HVS/2026/553, CO 23 Des 12.00 WIB)
+            setNight(2026, 12, 22, 'dp', 'Asss - DP (22-23 Des)', 'INV/HVS/2026/553 • Ffyfdgg • WA 0852258855', true);
 
             return data;
         }
@@ -882,16 +937,34 @@
             return 800000;
         }
 
+        function isDefaultSurgeDate(dateStr) {
+            const dt = parseDateKey(dateStr);
+            const month1to12 = dt.getMonth() + 1;
+            const day = dt.getDate();
+            return (month1to12 === 12 && day >= 20) || (month1to12 === 1 && day <= 2);
+        }
+
         function getNightEntry(dateStr) {
-            const entry = scheduleData[dateStr] || { status: 'available', label: '', note: '', customPrice: null };
+            const entry = scheduleData[dateStr] || {
+                status: 'available',
+                label: '',
+                note: '',
+                customPrice: null,
+                isPriceSurge: isDefaultSurgeDate(dateStr)
+            };
             const price = (typeof entry.customPrice === 'number' && !Number.isNaN(entry.customPrice))
                 ? entry.customPrice
                 : getDefaultNightRate(dateStr);
+            const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
+                ? entry.isPriceSurge
+                : isDefaultSurgeDate(dateStr);
+
             return {
                 status: entry.status || 'available',
                 label: entry.label || '',
                 note: entry.note || '',
                 customPrice: entry.customPrice,
+                isPriceSurge,
                 price
             };
         }
@@ -1012,19 +1085,15 @@
 
                 let classes = 'calendar-cell h-20 sm:h-24 p-1.5 sm:p-2 rounded-2xl border text-left flex flex-col justify-between overflow-hidden ';
                 let statusBadge = '';
-                let priceClass = 'text-stone-700';
 
                 if (isCheckinSelected) {
                     classes += 'bg-villa-gold text-white border-villa-charcoal shadow-md ring-2 ring-villa-gold/40';
-                    priceClass = 'text-villa-cream font-bold';
                     statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CI 14.00</span>`;
                 } else if (isNightSelected) {
                     classes += 'bg-villa-gold/90 text-white border-villa-charcoal/70 shadow-sm';
-                    priceClass = 'text-villa-cream font-bold';
                     statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal/85 text-villa-goldLight">Menginap</span>`;
                 } else if (isCheckoutSelected) {
                     classes += 'bg-stone-100 text-villa-charcoal border-2 border-dashed border-villa-charcoal shadow-md';
-                    priceClass = 'text-stone-600';
                     statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`;
                 } else if (info.status === 'booked') {
                     classes += isAdminMode
@@ -1032,7 +1101,6 @@
                         : (isValidCheckoutCandidate
                             ? 'bg-rose-50 hover:bg-stone-100 border-rose-300 hover:border-dashed hover:border-villa-charcoal text-rose-950 cursor-pointer'
                             : 'bg-rose-50/90 border-rose-200 text-rose-900/80');
-                    priceClass = 'text-rose-700/75 line-through';
                     statusBadge = isValidCheckoutCandidate
                         ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
                         : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-rose-200/80 text-rose-900">${isAdminMode && info.label ? escapeHtml(info.label) : 'Terbooking'}</span>`;
@@ -1042,13 +1110,14 @@
                         : (isValidCheckoutCandidate
                             ? 'bg-amber-50 hover:bg-stone-100 border-amber-300 hover:border-dashed hover:border-villa-charcoal text-amber-950 cursor-pointer'
                             : 'bg-amber-50 border-amber-300 text-amber-950');
-                    priceClass = 'text-amber-800/85';
                     statusBadge = isValidCheckoutCandidate
                         ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
                         : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-amber-200/90 text-amber-950">${isAdminMode && info.label ? escapeHtml(info.label) : 'DP / Pending'}</span>`;
+                } else if (info.isPriceSurge) {
+                    classes += 'bg-amber-50/80 hover:bg-amber-100/80 border-amber-300 text-amber-950 cursor-pointer';
+                    statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-amber-200/80 text-amber-950">${isValidCheckoutCandidate ? 'CO 12.00' : 'Harga High Season'}</span>`;
                 } else {
                     classes += 'bg-emerald-50/65 hover:bg-emerald-100/80 border-emerald-300/80 text-villa-charcoal cursor-pointer';
-                    priceClass = 'text-emerald-800 font-semibold';
                     statusBadge = `<span class="block truncate text-[9px] sm:text-[10px] font-medium text-emerald-700">${isValidCheckoutCandidate ? 'CO 12.00 / Tersedia' : 'Tersedia'}</span>`;
                 }
 
@@ -1056,7 +1125,7 @@
                 btn.innerHTML = `
                     <div class="flex items-center justify-between w-full gap-1">
                         <span class="text-xs sm:text-sm font-bold">${day}</span>
-                        <span class="text-[10px] sm:text-[11px] ${priceClass}">${formatCompactPrice(info.price)}</span>
+                        ${info.isPriceSurge && !isCheckinSelected && !isNightSelected ? '<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Harga High Season"></span>' : ''}
                     </div>
                     <div class="w-full space-y-0.5">
                         ${statusBadge}
@@ -1260,6 +1329,7 @@
                 nights.push({
                     dateStr: key,
                     labelDate: formatIndoDate(key),
+                    isPriceSurge: info.isPriceSurge,
                     price: info.price
                 });
                 totalTagihan += info.price;
@@ -1296,12 +1366,17 @@
                     listEl.innerHTML = `<p class="text-stone-400 italic py-2 text-center">Pilih tanggal Check-in &amp; Check-out di kalender untuk menghitung biaya.</p>`;
                 }
             } else {
-                listEl.innerHTML = nights.map((n, idx) => `
-                    <div class="flex items-center justify-between py-1 border-b border-stone-200/70 last:border-none">
-                        <span>Malam ${idx + 1} (${n.labelDate})</span>
-                        <span class="font-semibold text-villa-charcoal">${formatRupiah(n.price)}</span>
-                    </div>
-                `).join('') + `
+                listEl.innerHTML = nights.map((n, idx) => {
+                    const nominalText = n.isPriceSurge && !isAdminMode
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Harga High Season</span>'
+                        : `<span class="font-semibold text-villa-charcoal">${formatRupiah(n.price)}</span>`;
+                    return `
+                        <div class="flex items-center justify-between py-1 border-b border-stone-200/70 last:border-none">
+                            <span>Malam ${idx + 1} (${n.labelDate})</span>
+                            ${nominalText}
+                        </div>
+                    `;
+                }).join('') + `
                     <div class="flex items-center justify-between pt-1 text-[11px] text-stone-500">
                         <span>Check-out</span>
                         <span class="font-medium text-villa-charcoal">${formatIndoDate(selectedCheckout)} (12.00 WIB)</span>
@@ -1311,7 +1386,7 @@
 
             const schemeEl = document.querySelector('input[name="paymentScheme"]:checked');
             const scheme = schemeEl ? schemeEl.value : 'DP';
-            const dpAmount = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.5);
+            const dpAmount = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.3);
             const remainingAmount = Math.max(0, totalTagihan - dpAmount);
 
             document.getElementById('calcTotalTagihan').textContent = formatRupiah(totalTagihan);
@@ -1338,10 +1413,10 @@
             const guestNotes = document.getElementById('guestNotes').value.trim();
             const scheme = document.querySelector('input[name="paymentScheme"]:checked').value;
 
-            const payNow = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.5);
+            const payNow = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.3);
             const balanceDue = Math.max(0, totalTagihan - payNow);
             const nextStatus = scheme === 'LUNAS' ? 'booked' : 'dp';
-            const statusLabel = scheme === 'LUNAS' ? 'LUNAS (100%)' : 'DP 50% (Pelunasan saat Check-in)';
+            const statusLabel = scheme === 'LUNAS' ? 'Pembayaran Lunas (100%)' : 'DP 30% (Pelunasan saat Check-in)';
 
             // Update only actual stay nights [selectedCheckin, selectedCheckout - 1].
             // Check-out day itself is NOT marked occupied so another guest can check in at 14.00 WIB.
@@ -1377,7 +1452,10 @@
             `;
 
             const nightlyBreakdownText = nights
-                .map((n, i) => `  - Malam ${i + 1} (${n.labelDate}): ${formatRupiah(n.price)}`)
+                .map((n, i) => {
+                    const tarifLabel = n.isPriceSurge && !isAdminMode ? 'Harga High Season' : formatRupiah(n.price);
+                    return `  - Malam ${i + 1} (${n.labelDate}): ${tarifLabel}`;
+                })
                 .join('\n');
 
             const waMessage = [
@@ -1412,7 +1490,7 @@
                 `Check-in: ${ciText}`,
                 `Check-out: ${coText} (${nights.length} Malam)`,
                 `Total Tagihan: ${formatRupiah(totalTagihan)}`,
-                `Bayar (${scheme}): ${formatRupiah(payNow)} | Sisa: ${formatRupiah(balanceDue)}`,
+                `Bayar (${statusLabel}): ${formatRupiah(payNow)} | Sisa: ${formatRupiah(balanceDue)}`,
                 `Rekening BCA: 0886358428 a/n ADI WIJAYA`
             ].join('\n');
 
@@ -1543,6 +1621,7 @@
             document.getElementById('adminLabelInput').value = info.label;
             document.getElementById('adminNoteInput').value = info.note || '';
             document.getElementById('adminPriceInput').value = info.price;
+            document.getElementById('adminPriceSurgeCheckbox').checked = Boolean(info.isPriceSurge);
             document.getElementById('adminModal').classList.remove('hidden');
         }
 
@@ -1558,12 +1637,14 @@
             const label = document.getElementById('adminLabelInput').value.trim();
             const note = document.getElementById('adminNoteInput').value.trim();
             const priceVal = Number(document.getElementById('adminPriceInput').value);
+            const isPriceSurge = Boolean(document.getElementById('adminPriceSurgeCheckbox').checked);
 
             scheduleData[dateStr] = {
                 status,
                 label: status === 'available' ? '' : label,
                 note: status === 'available' ? '' : note,
-                customPrice: Number.isNaN(priceVal) ? null : priceVal
+                customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                isPriceSurge
             };
             writeStoredSchedule(scheduleData);
 
@@ -1579,7 +1660,8 @@
             const defaultEnd = formatDateKey(currentYear, currentMonth, 7);
             document.getElementById('bulkStartDate').value = defaultStart;
             document.getElementById('bulkEndDate').value = defaultEnd;
-            document.getElementById('bulkNightPrice').value = 1000000;
+            document.getElementById('bulkNightPrice').value = 950000;
+            document.getElementById('bulkPriceSurgeCheckbox').checked = false;
             document.getElementById('bulkPriceModal').classList.remove('hidden');
         }
 
@@ -1593,6 +1675,7 @@
             const startStr = document.getElementById('bulkStartDate').value;
             const endStr = document.getElementById('bulkEndDate').value;
             const priceVal = Number(document.getElementById('bulkNightPrice').value);
+            const isPriceSurge = Boolean(document.getElementById('bulkPriceSurgeCheckbox').checked);
 
             if (!startStr || !endStr || endStr < startStr) {
                 showToast('Tanggal akhir harus sama atau setelah tanggal awal.');
@@ -1605,10 +1688,11 @@
 
             while (cursor <= end) {
                 const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-                const prev = scheduleData[key] || { status: 'available', label: '', note: '', customPrice: null };
+                const prev = scheduleData[key] || { status: 'available', label: '', note: '', customPrice: null, isPriceSurge: false };
                 scheduleData[key] = {
                     ...prev,
-                    customPrice: Number.isNaN(priceVal) ? null : priceVal
+                    customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                    isPriceSurge
                 };
                 updatedCount += 1;
                 cursor.setDate(cursor.getDate() + 1);
@@ -1618,7 +1702,7 @@
             closeBulkPriceModal();
             renderCalendar();
             recalculateCosts();
-            showToast(`Tarif ${formatRupiah(priceVal)} diterapkan ke ${updatedCount} malam.`);
+            showToast(`Tarif & status ${isPriceSurge ? 'Harga High Season ' : ''}diterapkan ke ${updatedCount} malam.`);
         }
 
         function openAdminSettingsModal() {
