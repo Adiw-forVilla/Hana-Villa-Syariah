@@ -823,9 +823,7 @@
             const status = entry.status || 'available';
             const label = entry.label !== undefined ? entry.label : (entry.guest || '');
             const note = entry.note || '';
-            const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
-                ? entry.isPriceSurge
-                : (/high\s*season/i.test(String(note)) || /high\s*season/i.test(String(entry.season || '')));
+            const isPriceSurge = normalizeHighSeasonFlag(entry);
 
             return {
                 status,
@@ -833,8 +831,34 @@
                 note,
                 price: hasSheetPrice ? cleanedPrice : null,
                 customPrice: hasSheetPrice ? cleanedPrice : null,
-                isPriceSurge
+                isPriceSurge,
+                high_season: isPriceSurge
             };
+        }
+
+        function normalizeHighSeasonFlag(rawEntry, fallbackDateKey = '') {
+            if (!rawEntry || typeof rawEntry !== 'object') {
+                return fallbackDateKey ? isDefaultSurgeDate(fallbackDateKey) : false;
+            }
+            const explicitCandidates = [
+                rawEntry.isPriceSurge,
+                rawEntry.high_season,
+                rawEntry.highSeason,
+                rawEntry.isHighSeason
+            ];
+            for (let i = 0; i < explicitCandidates.length; i++) {
+                const val = explicitCandidates[i];
+                if (typeof val === 'boolean') return val;
+                if (typeof val === 'number') return val === 1;
+                if (typeof val === 'string') {
+                    const lower = val.trim().toLowerCase();
+                    if (['true', '1', 'yes', 'ya', 'high_season', 'high season'].includes(lower)) return true;
+                    if (['false', '0', 'no', 'tidak', 'normal', 'regular'].includes(lower)) return false;
+                }
+            }
+            const combinedText = `${String(rawEntry.note || '')} ${String(rawEntry.season || '')} ${String(rawEntry.statusLabel || '')}`;
+            if (/high\s*season/i.test(combinedText)) return true;
+            return fallbackDateKey ? isDefaultSurgeDate(fallbackDateKey) : false;
         }
 
         function normalizeScheduleMap(rawMap) {
@@ -921,6 +945,7 @@
                 Object.keys(scheduleData).forEach(dateKey => {
                     const item = scheduleData[dateKey] || {};
                     const resolvedPrice = getNightRate(dateKey);
+                    const surgeFlag = normalizeHighSeasonFlag(item, dateKey);
                     exportSchedule[dateKey] = {
                         status: item.status || 'available',
                         price: resolvedPrice,
@@ -928,7 +953,8 @@
                         guest: item.label || '',
                         label: item.label || '',
                         note: item.note || '',
-                        isPriceSurge: Boolean(item.isPriceSurge)
+                        isPriceSurge: surgeFlag,
+                        high_season: surgeFlag
                     };
                 });
 
@@ -1067,12 +1093,11 @@
                 note: '',
                 price: null,
                 customPrice: null,
-                isPriceSurge: isDefaultSurgeDate(normKey)
+                isPriceSurge: isDefaultSurgeDate(normKey),
+                high_season: isDefaultSurgeDate(normKey)
             };
             const price = getNightRate(normKey);
-            const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
-                ? entry.isPriceSurge
-                : isDefaultSurgeDate(normKey);
+            const isPriceSurge = normalizeHighSeasonFlag(entry, normKey);
 
             return {
                 status: entry.status || 'available',
@@ -1080,6 +1105,7 @@
                 note: entry.note || '',
                 customPrice: parseCleanPrice(entry.price ?? entry.customPrice),
                 isPriceSurge,
+                high_season: isPriceSurge,
                 price
             };
         }
@@ -1533,13 +1559,15 @@
             nights.forEach(n => {
                 const prev = scheduleData[n.dateStr] || {};
                 const keptPrice = getNightRate(n.dateStr);
+                const keptSurge = normalizeHighSeasonFlag(prev, n.dateStr);
                 scheduleData[n.dateStr] = {
                     status: nextStatus,
                     label: `${guestName} (${statusLabel})`,
                     note: guestNotes || `${guestDetails} • WA ${guestPhone}`,
                     price: keptPrice,
                     customPrice: keptPrice,
-                    isPriceSurge: Boolean(prev.isPriceSurge)
+                    isPriceSurge: keptSurge,
+                    high_season: keptSurge
                 };
             });
             writeStoredSchedule(scheduleData);
@@ -1888,7 +1916,8 @@
                 note: note || prev.note || '',
                 price: finalPrice,
                 customPrice: finalPrice,
-                isPriceSurge
+                isPriceSurge,
+                high_season: isPriceSurge
             };
             writeStoredSchedule(scheduleData);
 
@@ -1936,12 +1965,13 @@
 
             while (cursor <= end) {
                 const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
-                const prev = scheduleData[key] || { status: 'available', label: '', note: '', price: null, customPrice: null, isPriceSurge: false };
+                const prev = scheduleData[key] || { status: 'available', label: '', note: '', price: null, customPrice: null, isPriceSurge: false, high_season: false };
                 scheduleData[key] = {
                     ...prev,
                     price: cleanedPrice,
                     customPrice: cleanedPrice,
-                    isPriceSurge
+                    isPriceSurge,
+                    high_season: isPriceSurge
                 };
                 updatedCount += 1;
                 cursor.setDate(cursor.getDate() + 1);
