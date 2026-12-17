@@ -229,7 +229,7 @@
                     <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400"></span> DP
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                    <span class="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-400"></span> Terbooking
+                    <span class="w-3.5 h-3.5 rounded bg-red-100 border border-red-400"></span> Terbooking
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                     <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400"></span> Harga High Season
@@ -1236,7 +1236,7 @@
                     classes += isAdminMode
                         ? 'bg-red-100 border-red-400 text-red-950 cursor-pointer'
                         : (isValidCheckoutCandidate
-                            ? 'bg-red-50 hover:bg-stone-100 border-red-300 hover:border-dashed hover:border-villa-charcoal text-rose-950 cursor-pointer'
+                            ? 'bg-red-50 hover:bg-stone-100 border-red-300 hover:border-dashed hover:border-villa-charcoal text-red-950 cursor-pointer'
                             : 'bg-red-50/90 border-red-200 text-red-900/80');
                     statusBadge = isValidCheckoutCandidate
                         ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
@@ -1321,7 +1321,7 @@
                 const isDp = group.status === 'dp';
                 const badgeCls = isDp
                     ? 'bg-amber-100 text-amber-900 border-amber-300'
-                    : 'bg-rose-100 text-rose-900 border-rose-300';
+                    : 'bg-red-100 text-red-900 border-red-300';
                 const statusText = isDp ? 'DP / Pending' : 'Terbooking';
                 const startDt = parseDateKey(group.startNightStr);
                 const endDt = parseDateKey(group.endNightStr);
