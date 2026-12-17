@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hana Villa Syariah — Sistem Booking &amp; Ketersediaan Jadwal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif']
+                    },
+                    colors: {
+                        villa: {
+                            charcoal: '#2C241E',
+                            dark: '#1E1814',
+                            gold: '#A88048',
+                            goldLight: '#D6B682',
+                            cream: '#F9F6F2',
+                            sand: '#EFE9E0'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            background-color: #F9F6F2;
+            color: #2C241E;
+        }
+        .calendar-cell {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+        }
+        .calendar-cell:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -6px rgba(44, 36, 30, 0.18);
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-villa-gold/25 selection:text-villa-charcoal">
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="sticky top-0 z-30 bg-villa-charcoal/95 backdrop-blur border-b border-villa-gold/30 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Secret Trigger Emblem (Click 5x within 3s to open Admin Login) -->
+                <button type="button" id="brandEmblemTrigger" onclick="handleEmblemTap()"
+                        aria-label="Emblem Hana Villa Syariah"
+                        class="brand-badge w-14 h-14 rounded-full bg-villa-sand flex items-center justify-center shrink-0 shadow-md cursor-pointer focus:outline-none active:scale-95 transition overflow-hidden p-0">
+                    <img src="data:image/png;base64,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"
+                         alt="Logo Villa Syariah"
+                         style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1.5px solid #A88048;"
+                         class="pointer-events-none" />
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-serif text-lg sm:text-2xl font-bold tracking-tight text-white truncate">Hana Villa Syariah</h1>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-villa-gold/25 text-villa-goldLight border border-villa-gold/40">
+                            Penginapan Keluarga Nyaman &amp; Islami
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-300 truncate mt-0.5">
+                        Jl. Lesti Utara Gg. Makam, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="cloudSyncBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 text-stone-200 border border-white/15">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Jadwal Live
+                </span>
+                <a href="#kalender-section" class="hidden md:inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-800 hover:bg-stone-700 text-stone-100 border border-stone-700 transition">
+                    Cek Jadwal &amp; Harga
+                </a>
+                <a href="https://wa.me/6285801310877?text=Assalamu%27alaikum%20Admin%20Hana%20Villa%20Syariah%2C%20saya%20ingin%20bertanya%20mengenai%20ketersediaan%20villa."
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition">
+                    <span>WA: 085801310877</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Control Top Banner (Only visible after PIN authentication) -->
+    <div id="adminBanner" class="hidden bg-villa-dark text-amber-50 border-b-2 border-villa-gold shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+            <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-villa-gold text-villa-dark font-extrabold uppercase tracking-wider text-[10px]">
+                        Mode Admin Terverifikasi
+                    </span>
+                    <span id="adminCloudStatusText" class="text-stone-300 font-medium">Penyimpanan: Lokal Browser</span>
+                </div>
+                <p class="text-stone-300">
+                    Klik tanggal pada kalender untuk ubah status (Tersedia / DP / Terbooking), nama tamu, catatan, atau tarif malam.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openBulkPriceModal()"
+                        class="px-3 py-2 rounded-xl bg-villa-gold hover:bg-villa-goldLight text-villa-dark font-bold transition">
+                    Atur Harga Rentang Tanggal
+                </button>
+                <button type="button" onclick="openAdminSettingsModal()"
+                        class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-villa-goldLight font-semibold border border-villa-gold/40 transition">
+                    Sinkronisasi Cloud &amp; Ganti PIN
+                </button>
+                <button type="button" onclick="resetAllScheduleData()"
+                        class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-rose-900/80 text-rose-200 font-semibold border border-rose-500/40 transition">
+                    Reset Data 2026
+                </button>
+                <button type="button" onclick="logoutAdminMode()"
+                        class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition">
+                    Logout Admin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero & Villa Overview -->
+    <section class="bg-gradient-to-br from-villa-charcoal via-[#241D18] to-villa-dark text-white border-b border-villa-gold/25">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-11 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-villa-gold/15 border border-villa-gold/35 text-villa-goldLight text-xs font-medium">
+                    <span>Check-in 14.00 WIB</span>
+                    <span>•</span>
+                    <span>Check-out 12.00 WIB</span>
+                    <span>•</span>
+                    <span>Khusus Keluarga / Pasangan Sah</span>
+                </div>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white">
+                    Reservasi Mudah, Transparan &amp; Sesuai Kaidah Syariah di Kota Batu
+                </h2>
+                <p class="text-sm sm:text-base text-stone-300 leading-relaxed max-w-2xl">
+                    Berlokasi di <strong>Jl. Lesti Utara Gg. Makam, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311</strong>. Lihat ketersediaan malam menginap secara langsung, cek tarif harian sesuai musim/hari, hitung DP 50%, dan kirim detail booking ke WhatsApp pengelola.
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs">
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-villa-goldLight font-semibold">Senin – Kamis</div>
+                        <div class="text-white font-bold text-sm mt-0.5">Rp 800.000</div>
+                        <div class="text-stone-400 text-[11px]">per malam</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-villa-goldLight font-semibold">Jumat &amp; Minggu</div>
+                        <div class="text-white font-bold text-sm mt-0.5">Rp 950.000</div>
+                        <div class="text-stone-400 text-[11px]">per malam</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-villa-goldLight font-semibold">Sabtu (Weekend)</div>
+                        <div class="text-white font-bold text-sm mt-0.5">Rp 1.200.000</div>
+                        <div class="text-stone-400 text-[11px]">per malam</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/30">
+                        <div class="text-amber-300 font-semibold">Periode Libur / Peak</div>
+                        <div class="text-amber-200 font-bold text-sm mt-0.5">Harga High Season</div>
+                        <div class="text-amber-200/75 text-[11px]">Hubungi Admin / Sesuai Periode Libur</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Syariah Rules & Bank Info Card -->
+            <div class="lg:col-span-5 bg-white/5 border border-villa-gold/30 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h3 class="font-serif text-lg font-bold text-villa-goldLight">Ketentuan Villa Syariah</h3>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold">
+                        Resmi &amp; Amanah
+                    </span>
+                </div>
+                <ul class="space-y-2.5 text-xs sm:text-sm text-stone-200">
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-villa-gold/25 text-villa-goldLight flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <span>Khusus <strong>keluarga atau pasangan sah</strong> (bersedia menunjukkan identitas / buku nikah bila diperlukan).</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-villa-gold/25 text-villa-goldLight flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <span>Dilarang membawa minuman keras, narkoba, atau melakukan aktivitas yang melanggar hukum &amp; norma syariah.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-villa-gold/25 text-villa-goldLight flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <span><strong>Check-in pukul 14.00 WIB</strong> dan <strong>Check-out pukul 12.00 WIB</strong>. Pelunasan DP wajib diselesaikan saat check-in.</span>
+                    </li>
+                </ul>
+
+                <div class="bg-villa-dark/80 border border-villa-gold/30 rounded-2xl p-3.5 text-xs">
+                    <div class="text-stone-400">Rekening Resmi Transfer:</div>
+                    <div class="text-white font-bold text-sm mt-0.5">Bank BCA — 0886358428</div>
+                    <div class="text-villa-goldLight font-medium">Atas Nama: ADI WIJAYA</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Workspace -->
+    <main id="kalender-section" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-7 sm:py-10">
+
+        <!-- Section Title & Legend -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-5">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-villa-gold">Kalender Malam Menginap &amp; Pricelist</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-villa-charcoal mt-1">Pilih Tanggal Check-in &amp; Check-out</h2>
+                <p class="text-xs sm:text-sm text-stone-600 mt-1">
+                    Klik tanggal malam <strong>Check-in</strong> (14.00 WIB), lalu klik tanggal <strong>Check-out</strong> (12.00 WIB). Tanggal berstatus DP/Terbooking tetap dapat diklik sebagai tanggal <strong>Check-out</strong>.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-white px-3.5 py-2.5 rounded-2xl border border-stone-200 shadow-sm text-xs font-medium">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-400"></span> Tersedia
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-villa-gold border border-villa-charcoal"></span> Malam Dipilih
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-stone-100 border-2 border-dashed border-villa-charcoal"></span> CO 12.00
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400"></span> DP
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-rose-100 border border-rose-400"></span> Terbooking
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400"></span> Harga High Season
+                </span>
+            </div>
+        </div>
+
+        <!-- Night-Based Rule Banner -->
+        <div class="mb-6 bg-white border-l-4 border-villa-gold rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="text-stone-700">
+                <strong class="text-villa-charcoal">Aturan Malam Menginap:</strong> Tamu A yang booking <strong>12 Des (CI 14.00) – 13 Des (CO 12.00)</strong> hanya mengisi malam 12 Des. Tanggal <strong>13 Des</strong> tetap tersedia untuk <strong>Check-in 13 Des (14.00) – Check-out 14 Des (12.00)</strong>.
+            </div>
+            <button type="button" onclick="resetDateSelection()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-300 shrink-0 transition">
+                Reset Pilihan Tanggal
+            </button>
+        </div>
+
+        <!-- 12-Column Grid: Left Calendar (7 cols) & Right Calculator + Form (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Calendar Panel -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-stone-200/90 shadow-sm p-4 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <button type="button" onclick="changeMonth(-1)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs sm:text-sm font-semibold border border-stone-300 transition">
+                        ← Bulan Lalu
+                    </button>
+                    <div class="text-center">
+                        <h3 id="calendarMonthTitle" class="font-serif text-lg sm:text-2xl font-bold text-villa-charcoal">Desember 2026</h3>
+                        <p id="selectionHelperText" class="text-[11px] sm:text-xs text-stone-500 mt-0.5">Langkah 1: Pilih tanggal Check-in</p>
+                    </div>
+                    <button type="button" onclick="changeMonth(1)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs sm:text-sm font-semibold border border-stone-300 transition">
+                        Bulan Depan →
+                    </button>
+                </div>
+
+                <!-- Quick Month Jump Pills (Jan - Des 2026 & Jan 2027) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-3 mb-3 border-b border-stone-100 text-[11px]">
+                    <span class="text-stone-400 font-medium shrink-0 mr-1">Loncat ke:</span>
+                    <div id="monthJumpContainer" class="flex items-center gap-1.5 shrink-0"></div>
+                </div>
+
+                <!-- Day Headers -->
+                <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 py-1">Min</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 py-1">Sen</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 py-1">Sel</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 py-1">Rab</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500 py-1">Kam</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 py-1">Jum</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-villa-gold py-1">Sab</div>
+                </div>
+
+                <!-- Calendar Cells Grid -->
+                <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+
+                <!-- Active Bookings / DP List for Viewed Month -->
+                <div class="mt-6 pt-4 border-t border-stone-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">
+                        Daftar Jadwal Terisi / DP Bulan <span id="monthSummaryLabel">Desember 2026</span>
+                    </h4>
+                    <div id="monthBookingsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Cost Calculator & Booking Form -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200/90 shadow-sm p-4 sm:p-6 space-y-5">
+                <div class="border-b border-stone-200 pb-3.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-villa-gold">Kalkulator &amp; Formulir Reservasi</span>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-villa-charcoal mt-0.5">Detail Pemesanan Villa</h3>
+                </div>
+
+                <!-- Check-in & Check-out Inputs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="checkinInput" class="block text-xs font-semibold text-stone-700 mb-1">
+                            Check-in (14.00 WIB)
+                        </label>
+                        <input type="date" id="checkinInput" onchange="handleManualDateChange()"
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:border-villa-gold">
+                    </div>
+                    <div>
+                        <label for="checkoutInput" class="block text-xs font-semibold text-stone-700 mb-1">
+                            Check-out (12.00 WIB)
+                        </label>
+                        <input type="date" id="checkoutInput" onchange="handleManualDateChange()"
+                               class="w-full px-3 py-2 text-sm rounded-xl border border-stone-300 bg-stone-50 focus:bg-white focus:outline-none focus:border-villa-gold">
+                    </div>
+                </div>
+
+                <!-- Conflict Warning -->
+                <div id="conflictAlert" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-medium">
+                    Rentang malam yang dipilih melewati tanggal yang sudah terbooking/DP. Silakan pilih rentang malam yang tersedia.
+                </div>
+
+                <!-- Nightly Cost Breakdown Box -->
+                <div class="bg-villa-cream border border-villa-sand rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-stone-600">Rincian Tarif per Malam</span>
+                        <span id="totalNightsBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-villa-charcoal text-villa-goldLight">
+                            0 Malam
+                        </span>
+                    </div>
+
+                    <div id="nightlyBreakdownList" class="text-xs text-stone-600 space-y-1 max-h-44 overflow-y-auto pr-1">
+                        <p class="text-stone-400 italic py-2 text-center">Pilih tanggal Check-in &amp; Check-out di kalender untuk menghitung biaya.</p>
+                    </div>
+
+                    <div class="border-t border-stone-300/80 pt-2.5 space-y-1.5 text-xs sm:text-sm">
+                        <div class="flex justify-between font-bold text-villa-charcoal text-sm sm:text-base">
+                            <span>Total Tagihan Sewa</span>
+                            <span id="calcTotalTagihan" class="text-villa-charcoal">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-amber-800 font-semibold">
+                            <span>DP 30% (Tanda Jadi)</span>
+                            <span id="calcDpAmount">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-stone-600">
+                            <span>Sisa Pelunasan (Saat Check-in)</span>
+                            <span id="calcRemainingAmount" class="font-semibold text-villa-charcoal">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guest & Booking Form -->
+                <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-3.5">
+                    <div>
+                        <label for="guestName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Lengkap Penyewa *</label>
+                        <input type="text" id="guestName" required placeholder="Contoh: Ahmad Fauzi & Keluarga"
+                               class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-villa-gold">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="guestPhone" class="block text-xs font-semibold text-stone-700 mb-1">No. WhatsApp *</label>
+                            <input type="tel" id="guestPhone" required placeholder="08xxxxxxxxxx"
+                                   class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-villa-gold">
+                        </div>
+                        <div>
+                            <label for="guestDetails" class="block text-xs font-semibold text-stone-700 mb-1">Jumlah Tamu / Kendaraan *</label>
+                            <input type="text" id="guestDetails" required placeholder="Misal: 8 Orang, 2 Mobil"
+                                   class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-villa-gold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1.5">Skema Pembayaran *</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-300 hover:border-villa-gold cursor-pointer text-xs sm:text-sm bg-stone-50/60">
+                                <input type="radio" name="paymentScheme" value="DP" checked onchange="recalculateCosts()" class="accent-villa-gold">
+                                <span><strong>DP 30%</strong> (Pelunasan saat CI)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-stone-300 hover:border-villa-gold cursor-pointer text-xs sm:text-sm bg-stone-50/60">
+                                <input type="radio" name="paymentScheme" value="LUNAS" onchange="recalculateCosts()" class="accent-villa-gold">
+                                <span><strong>Pembayaran Lunas</strong></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="guestNotes" class="block text-xs font-semibold text-stone-700 mb-1">Catatan Tambahan (Opsional)</label>
+                        <input type="text" id="guestNotes" placeholder="Perkiraan jam tiba, permintaan khusus, dll."
+                               class="w-full px-3.5 py-2 text-sm rounded-xl border border-stone-300 focus:outline-none focus:border-villa-gold">
+                    </div>
+
+                    <button type="submit" id="submitBookingBtn"
+                            class="w-full py-3 px-4 rounded-2xl bg-villa-charcoal hover:bg-stone-800 text-white font-semibold text-sm shadow-md border border-villa-gold/40 transition flex items-center justify-center gap-2">
+                        <span>Buat Ringkasan &amp; Kirim ke WhatsApp</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Public Footer (No Admin Buttons or Links Exposed) -->
+    <footer class="bg-villa-charcoal text-stone-300 border-t border-villa-gold/25 mt-8">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <div>
+                <div class="font-serif text-base font-bold text-white">Hana Villa Syariah</div>
+                <p class="text-stone-400 mt-0.5">Jl. Lesti Utara Gg. Makam, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311 • WA: 085801310877</p>
+                <p class="text-stone-400 mt-0.5">Rekening Resmi: Bank BCA 0886358428 a/n ADI WIJAYA</p>
+            </div>
+            <div class="text-stone-400 sm:text-right">
+                <div>Check-in 14.00 WIB • Check-out 12.00 WIB</div>
+                <div class="text-villa-goldLight/90 mt-0.5">Penginapan Keluarga Nyaman &amp; Islami</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Secret Admin PIN Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/70 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-villa-gold/40 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Akses Pengelola</span>
+                    <h3 class="font-serif text-lg font-bold text-villa-charcoal">Login Mode Admin</h3>
+                </div>
+                <button type="button" onclick="closeAdminLoginModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form onsubmit="submitAdminPinLogin(event)" class="space-y-3.5 text-xs sm:text-sm">
+                <p class="text-stone-600 text-xs leading-relaxed">
+                    Masukkan <strong>PIN Admin Hana Villa Syariah</strong> untuk mengelola jadwal booking, status DP/Lunas, harga harian, dan sinkronisasi Google Sites.
+                </p>
+                <div>
+                    <label for="adminPinInput" class="block font-semibold text-stone-700 mb-1">PIN Admin</label>
+                    <input type="password" id="adminPinInput" inputmode="numeric" autocomplete="off" required
+                           placeholder="Masukkan PIN..."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-center tracking-[0.35em] font-bold text-base focus:outline-none focus:border-villa-gold">
+                </div>
+                <p id="adminPinError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+                    PIN tidak sesuai. Silakan coba kembali.
+                </p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-villa-charcoal hover:bg-stone-800 text-white font-semibold">
+                        Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Summary / Invoice Modal -->
+    <!-- Admin Single-Date Editor Modal -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Pengaturan Admin</span>
+                    <h3 id="adminModalDateLabel" class="font-serif text-lg font-bold text-villa-charcoal">Tanggal</h3>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveAdminDateSettings(event)" class="space-y-3.5 text-xs sm:text-sm">
+                <input type="hidden" id="adminTargetDate">
+
+                <div>
+                    <label for="adminStatusSelect" class="block font-semibold text-stone-700 mb-1">Status Malam Menginap</label>
+                    <select id="adminStatusSelect" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                        <option value="available">Tersedia (Available)</option>
+                        <option value="dp">DP (Down Payment)</option>
+                        <option value="booked">Terbooking (Booked / Lunas)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="adminLabelInput" class="block font-semibold text-stone-700 mb-1">Nama Tamu</label>
+                    <input type="text" id="adminLabelInput" placeholder="Contoh: Wildhan Pratama Shodiq"
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                </div>
+
+                <div>
+                    <label for="adminNoteInput" class="block font-semibold text-stone-700 mb-1">Catatan Admin (Opsional)</label>
+                    <input type="text" id="adminNoteInput" placeholder="Contoh: DP 500rb via BCA, 2 Mobil"
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                </div>
+
+                <div>
+                    <label for="adminPriceInput" class="block font-semibold text-stone-700 mb-1">Tarif Malam Ini (Rp)</label>
+                    <input type="number" id="adminPriceInput" min="0" step="50000" required
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="document.getElementById('adminPriceInput').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
+                        <button type="button" onclick="document.getElementById('adminPriceInput').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 950.000</button>
+                        <button type="button" onclick="document.getElementById('adminPriceInput').value=1200000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.200.000</button>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input type="checkbox" id="adminPriceSurgeCheckbox" class="accent-villa-gold">
+                    <span>Tandai tanggal ini sebagai <strong>Harga High Season</strong> (tampil di kalender &amp; rincian tanpa angka nominal khusus)</span>
+                </label>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-villa-charcoal hover:bg-stone-800 text-white font-semibold">
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Bulk Price Range Update Modal -->
+    <div id="bulkPriceModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Pricelist Dinamis</span>
+                    <h3 class="font-serif text-lg font-bold text-villa-charcoal">Atur Harga Rentang Tanggal</h3>
+                </div>
+                <button type="button" onclick="closeBulkPriceModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveBulkPriceRange(event)" class="space-y-3.5 text-xs sm:text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="bulkStartDate" class="block font-semibold text-stone-700 mb-1">Dari Malam Tanggal</label>
+                        <input type="date" id="bulkStartDate" required class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                    </div>
+                    <div>
+                        <label for="bulkEndDate" class="block font-semibold text-stone-700 mb-1">Sampai Malam Tanggal</label>
+                        <input type="date" id="bulkEndDate" required class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="bulkNightPrice" class="block font-semibold text-stone-700 mb-1">Tarif Baru per Malam (Rp)</label>
+                    <input type="number" id="bulkNightPrice" min="0" step="50000" required placeholder="Contoh: 950000"
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=800000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 800.000</button>
+                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=950000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 950.000</button>
+                        <button type="button" onclick="document.getElementById('bulkNightPrice').value=1200000" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-medium">Rp 1.200.000</button>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
+                    <input type="checkbox" id="bulkPriceSurgeCheckbox" class="accent-villa-gold">
+                    <span>Tandai rentang ini sebagai <strong>Harga High Season</strong></span>
+                </label>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeBulkPriceModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-villa-charcoal hover:bg-stone-800 text-white font-semibold">
+                        Terapkan ke Rentang
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Cloud Sync & PIN Change Modal -->
+    <div id="adminSettingsModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-villa-gold">Integrasi Google Sites &amp; Keamanan</span>
+                    <h3 class="font-serif text-lg font-bold text-villa-charcoal">Sinkronisasi Cloud &amp; Ganti PIN</h3>
+                </div>
+                <button type="button" onclick="closeAdminSettingsModal()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form onsubmit="saveAdminSettings(event)" class="space-y-4 text-xs sm:text-sm">
+                <div class="space-y-2">
+                    <label for="cloudEndpointInput" class="block font-semibold text-stone-700">
+                        URL JSON Sinkronisasi Cloud (Opsional — Google Apps Script / Firebase REST)
+                    </label>
+                    <input type="url" id="cloudEndpointInput"
+                           placeholder="https://script.google.com/macros/s/.../exec atau https://...firebaseio.com/schedule.json"
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs">
+                    <div class="bg-villa-cream border border-villa-sand rounded-2xl p-3 text-[11px] text-stone-600 space-y-1 leading-relaxed">
+                        <strong class="text-villa-charcoal block">Panduan Singkat Google Sites Real-Time:</strong>
+                        <p>1. Buat Google Sheets / Google Apps Script Web App (atau Firebase Realtime DB) yang mendukung metode <code>GET</code> (baca JSON) dan <code>POST/PUT</code> (simpan JSON).</p>
+                        <p>2. Tempel URL endpoint di atas lalu simpan. Setiap perubahan jadwal dari HP admin akan otomatis tersinkron ke semua pengunjung yang membuka halaman Google Sites.</p>
+                        <p>3. Jika dikosongkan, data tetap tersimpan aman di penyimpanan lokal browser perangkat ini.</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-stone-200 pt-3 space-y-2">
+                    <label for="newAdminPinInput" class="block font-semibold text-stone-700">
+                        Ubah PIN Admin (Kosongkan jika tidak ingin mengganti)
+                    </label>
+                    <input type="password" id="newAdminPinInput" inputmode="numeric" minlength="4" maxlength="12"
+                           placeholder="PIN baru (minimal 4 digit angka)"
+                           class="w-full px-3 py-2 rounded-xl border border-stone-300">
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="pullFromCloudEndpoint(true)"
+                            class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs">
+                        Tarik Data Cloud Sekarang
+                    </button>
+                    <button type="button" onclick="pushToCloudEndpoint(true)"
+                            class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-xs">
+                        Kirim Data ke Cloud Sekarang
+                    </button>
+                </div>
+
+                <div class="flex gap-2.5 pt-2 border-t border-stone-200">
+                    <button type="button" onclick="closeAdminSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-villa-charcoal hover:bg-stone-800 text-white font-semibold">
+                        Simpan Pengaturan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Non-blocking Toast Message Box -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-villa-charcoal text-white text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-xl border border-villa-gold/40 max-w-md w-[92%] text-center"></div>
+
+    <script>
+        // =========================================================================
+        // 1. STATE, PIN SECURITY & CLOUD SYNC HELPERS
+        // =========================================================================
+        const STORAGE_KEY = 'hana_villa_syariah_2026_schedule_v5';
+        const PIN_STORAGE_KEY = 'hana_villa_syariah_admin_pin_v1';
+        const CLOUD_URL_STORAGE_KEY = 'hana_villa_syariah_cloud_url_v1';
+        const DEFAULT_ADMIN_PIN = '202688';
+
+        let memoryStorageFallback = null;
+        let memoryPinFallback = DEFAULT_ADMIN_PIN;
+        let memoryCloudUrlFallback = '';
+
+        let currentYear = 2026;
+        let currentMonth = 11; // Default: Desember 2026 (0 = Jan ... 11 = Des)
+        let isAdminMode = false;
+
+        let emblemTapCount = 0;
+        let emblemTapTimer = null;
+
+        let selectedCheckin = null;  // YYYY-MM-DD (night stay start, CI 14.00 WIB)
+        let selectedCheckout = null; // YYYY-MM-DD (checkout morning 12.00 WIB)
+        let lastGeneratedSummaryText = '';
+
+        const MONTH_NAMES = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const DAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        function safeStorageGet(key, fallback) {
+            try {
+                if (window.localStorage) {
+                    const val = window.localStorage.getItem(key);
+                    if (val !== null) return val;
+                }
+            } catch (err) {}
+            return fallback;
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(key, value);
+                }
+            } catch (err) {}
+        }
+
+        function getAdminPin() {
+            return safeStorageGet(PIN_STORAGE_KEY, memoryPinFallback) || DEFAULT_ADMIN_PIN;
+        }
+
+        function setAdminPin(newPin) {
+            memoryPinFallback = newPin;
+            safeStorageSet(PIN_STORAGE_KEY, newPin);
+        }
+
+        function getCloudUrl() {
+            return (safeStorageGet(CLOUD_URL_STORAGE_KEY, memoryCloudUrlFallback) || '').trim();
+        }
+
+        function setCloudUrl(url) {
+            memoryCloudUrlFallback = (url || '').trim();
+            safeStorageSet(CLOUD_URL_STORAGE_KEY, memoryCloudUrlFallback);
+            updateCloudStatusIndicators();
+        }
+
+        function readStoredSchedule() {
+            const raw = safeStorageGet(STORAGE_KEY, null);
+            if (raw) {
+                try {
+                    return JSON.parse(raw);
+                } catch (err) {}
+            }
+            return memoryStorageFallback ? JSON.parse(JSON.stringify(memoryStorageFallback)) : null;
+        }
+
+        function writeStoredSchedule(data, shouldPushCloud = true) {
+            memoryStorageFallback = JSON.parse(JSON.stringify(data));
+            safeStorageSet(STORAGE_KEY, JSON.stringify(data));
+            if (shouldPushCloud && getCloudUrl()) {
+                pushToCloudEndpoint(false);
+            }
+        }
+
+        function updateCloudStatusIndicators() {
+            const url = getCloudUrl();
+            const badge = document.getElementById('cloudSyncBadge');
+            const adminText = document.getElementById('adminCloudStatusText');
+            if (url) {
+                if (badge) badge.classList.remove('hidden');
+                if (adminText) adminText.textContent = 'Penyimpanan: Cloud JSON Aktif + Lokal';
+            } else {
+                if (badge) badge.classList.add('hidden');
+                if (adminText) adminText.textContent = 'Penyimpanan: Lokal Browser (Isi URL Cloud untuk sinkron multi-perangkat)';
+            }
+        }
+
+        async function pullFromCloudEndpoint(notify = false) {
+            const url = getCloudUrl();
+            if (!url) {
+                if (notify) showToast('URL Cloud belum diatur.');
+                return;
+            }
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const payload = await res.json();
+                const remoteSchedule = payload && payload.schedule ? payload.schedule : payload;
+                if (remoteSchedule && typeof remoteSchedule === 'object') {
+                    scheduleData = remoteSchedule;
+                    writeStoredSchedule(scheduleData, false);
+                    renderCalendar();
+                    recalculateCosts();
+                    if (notify) showToast('Data jadwal berhasil ditarik dari Cloud.');
+                }
+            } catch (err) {
+                if (notify) showToast('Gagal menarik data dari Cloud. Periksa URL / izin CORS.');
+            }
+        }
+
+        async function pushToCloudEndpoint(notify = false) {
+            const url = getCloudUrl();
+            if (!url) {
+                if (notify) showToast('URL Cloud belum diatur.');
+                return;
+            }
+            try {
+                const payloadObj = {
+                    pin: getAdminPin(),
+                    updatedAt: new Date().toISOString(),
+                    schedule: scheduleData
+                };
+
+                if (url.includes('firebaseio.com')) {
+                    const res = await fetch(url, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(scheduleData)
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                    return;
+                }
+
+                // Kirim via POST standar jika memungkinkan, lalu kirim juga via GET parameter agar Apps Script doGet/doPost tahan redirect/CORS
+                let postOk = false;
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payloadObj)
+                    });
+                    postOk = res.ok;
+                } catch (postErr) {
+                    postOk = false;
+                }
+
+                const sep = url.includes('?') ? '&' : '?';
+                const getSyncUrl = `${url}${sep}action=sync&pin=${encodeURIComponent(getAdminPin())}&payload=${encodeURIComponent(JSON.stringify(scheduleData))}`;
+                if (getSyncUrl.length < 7500) {
+                    const getRes = await fetch(getSyncUrl, { method: 'GET', cache: 'no-store' });
+                    if (getRes.ok || postOk) {
+                        if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                        return;
+                    }
+                } else if (postOk) {
+                    if (notify) showToast('Data jadwal berhasil dikirim ke Cloud.');
+                    return;
+                }
+
+                throw new Error('Sync request rejected');
+            } catch (err) {
+                if (notify) showToast('Gagal mengirim ke Cloud. Periksa URL /exec, izin akses Anyone, dan PIN Apps Script.');
+            }
+        }
+
+        // =========================================================================
+        // 2. INITIAL 2026 SCHEDULE DATA (NIGHT-BASED / MALAM MENGINAP)
+        // =========================================================================
+        function getDefaultSchedule() {
+            const data = {};
+
+            const setNight = (year, month1to12, day, status, label, note = '', isPriceSurge = false) => {
+                const key = formatDateKey(year, month1to12 - 1, day);
+                data[key] = {
+                    status,      // 'available' | 'dp' | 'booked'
+                    label,
+                    note,
+                    customPrice: null,
+                    isPriceSurge
+                };
+            };
+
+            const setNightSpan = (year, month1to12, startNight, endNight, status, label, note = '', isPriceSurge = false) => {
+                for (let d = startNight; d <= endNight; d++) {
+                    setNight(year, month1to12, d, status, label, note, isPriceSurge);
+                }
+            };
+
+            // September 2026
+            setNight(2026, 9, 4, 'booked', 'Dinda (4-5 Sep)', 'Lunas');
+            setNight(2026, 9, 8, 'booked', 'Siska (8-9 Sep)', 'Lunas');
+            setNight(2026, 9, 19, 'booked', 'Vita (19-20 Sep)', 'Lunas');
+            setNight(2026, 9, 26, 'booked', 'Eka Dian (26-27 Sep)', 'Lunas');
+
+            // Oktober 2026
+            setNightSpan(2026, 10, 3, 4, 'booked', 'Wildan P (3-5 Oct)', 'Lunas');
+            setNightSpan(2026, 10, 9, 10, 'booked', 'Pak Fikri (9-11 Oct)', 'Lunas');
+            setNight(2026, 10, 16, 'booked', 'Agent (16-17 Oct)', 'Lunas');
+            setNight(2026, 10, 17, 'booked', 'Aprillia (17-18 Oct)', 'Lunas');
+            setNight(2026, 10, 24, 'booked', 'Agent Aurel (24-25 Oct)', 'Lunas');
+            setNight(2026, 10, 29, 'booked', 'Aji (29-30 Oct)', 'Lunas');
+            setNight(2026, 10, 31, 'booked', 'Rianti (31 Oct-1 Nov)', 'Lunas');
+
+            // November 2026
+            setNight(2026, 11, 5, 'dp', 'Pak Yunus - DP (5-6 Nov)', 'DP diterima');
+            setNight(2026, 11, 6, 'dp', 'Afiya Basalamah - DP (6-7 Nov)', 'DP diterima');
+
+            // Desember 2026
+            // 12-13 Des -> Malam 12 Des terbooking (CO 13 Des 12.00 WIB)
+            setNight(2026, 12, 12, 'booked', 'Tamu Terbooking (12-13 Des)', 'CO 13 Des 12.00 WIB');
+            // 13-14 Des -> Malam 13 Des terbooking a/n Wildhan Pratama Shodiq (CI 13 Des 14.00, CO 14 Des 12.00)
+            setNight(2026, 12, 13, 'booked', 'Wildhan Pratama Shodiq (13-14 Des)', 'Lunas');
+            // 19-20 Des -> Malam 19 Des DP a/n Pipit Andriani (CO 20 Des 12.00 WIB)
+            setNight(2026, 12, 19, 'dp', 'Pipit Andriani - DP (19-20 Des)', 'DP Rp 500.000');
+            // 20-31 Des -> Periode Harga High Season tanpa menampilkan angka nominal high season secara terbuka
+            setNightSpan(2026, 12, 20, 31, 'available', '', 'Periode Harga High Season', true);
+            // 22-23 Des -> Malam 22 Des DP a/n Asss (INV/HVS/2026/553, CO 23 Des 12.00 WIB)
+            setNight(2026, 12, 22, 'dp', 'Asss - DP (22-23 Des)', 'INV/HVS/2026/553 • Ffyfdgg • WA 0852258855', true);
+
+            return data;
+        }
+
+        let scheduleData = readStoredSchedule() || getDefaultSchedule();
+
+        // =========================================================================
+        // 3. DATE & PRICELIST HELPERS
+        // =========================================================================
+        function formatDateKey(year, month0to11, day) {
+            const m = String(month0to11 + 1).padStart(2, '0');
+            const d = String(day).padStart(2, '0');
+            return `${year}-${m}-${d}`;
+        }
+
+        function parseDateKey(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function shiftDateKey(dateStr, deltaDays) {
+            const dt = parseDateKey(dateStr);
+            dt.setDate(dt.getDate() + deltaDays);
+            return formatDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate());
+        }
+
+        function formatIndoDate(dateStr) {
+            if (!dateStr) return '-';
+            const dt = parseDateKey(dateStr);
+            return `${DAY_SHORT[dt.getDay()]}, ${dt.getDate()} ${MONTH_NAMES[dt.getMonth()]} ${dt.getFullYear()}`;
+        }
+
+        function formatShortDayMonth(dateStr) {
+            if (!dateStr) return '-';
+            const dt = parseDateKey(dateStr);
+            return `${dt.getDate()} ${MONTH_NAMES[dt.getMonth()].slice(0, 3)}`;
+        }
+
+        function formatRupiah(amount) {
+            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        function formatCompactPrice(amount) {
+            if (amount >= 1000000) {
+                const val = amount / 1000000;
+                return (Number.isInteger(val) ? val : val.toFixed(1).replace('.', ',')) + 'Jt';
+            }
+            return Math.round(amount / 1000) + 'rb';
+        }
+
+        function getDefaultNightRate(dateStr) {
+            const dt = parseDateKey(dateStr);
+            const month1to12 = dt.getMonth() + 1;
+            const day = dt.getDate();
+            const dow = dt.getDay();
+
+            if ((month1to12 === 12 && day >= 20) || (month1to12 === 1 && day <= 2)) {
+                return 1500000;
+            }
+            if (dow === 6) {
+                return 1200000;
+            }
+            if (dow === 5 || dow === 0) {
+                return 950000;
+            }
+            return 800000;
+        }
+
+        function isDefaultSurgeDate(dateStr) {
+            const dt = parseDateKey(dateStr);
+            const month1to12 = dt.getMonth() + 1;
+            const day = dt.getDate();
+            return (month1to12 === 12 && day >= 20) || (month1to12 === 1 && day <= 2);
+        }
+
+        function getNightEntry(dateStr) {
+            const entry = scheduleData[dateStr] || {
+                status: 'available',
+                label: '',
+                note: '',
+                customPrice: null,
+                isPriceSurge: isDefaultSurgeDate(dateStr)
+            };
+            const price = (typeof entry.customPrice === 'number' && !Number.isNaN(entry.customPrice))
+                ? entry.customPrice
+                : getDefaultNightRate(dateStr);
+            const isPriceSurge = typeof entry.isPriceSurge === 'boolean'
+                ? entry.isPriceSurge
+                : isDefaultSurgeDate(dateStr);
+
+            return {
+                status: entry.status || 'available',
+                label: entry.label || '',
+                note: entry.note || '',
+                customPrice: entry.customPrice,
+                isPriceSurge,
+                price
+            };
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            box.textContent = message;
+            box.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 3800);
+        }
+
+        // =========================================================================
+        // 4. CALENDAR RENDERING & MONTH NAVIGATION
+        // =========================================================================
+        function renderMonthJumpButtons() {
+            const container = document.getElementById('monthJumpContainer');
+            container.innerHTML = '';
+
+            // Show Jan - Dec 2026 + Jan 2027
+            const targets = [];
+            for (let m = 0; m < 12; m++) {
+                targets.push({ year: 2026, month: m, label: `${MONTH_NAMES[m].slice(0, 3)} 26` });
+            }
+            targets.push({ year: 2027, month: 0, label: 'Jan 27' });
+
+            targets.forEach(t => {
+                const active = (t.year === currentYear && t.month === currentMonth);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = t.label;
+                btn.className = active
+                    ? 'px-2.5 py-1 rounded-lg bg-villa-charcoal text-villa-goldLight font-bold transition'
+                    : 'px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 font-medium transition';
+                btn.onclick = () => {
+                    currentYear = t.year;
+                    currentMonth = t.month;
+                    renderCalendar();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function changeMonth(delta) {
+            const next = new Date(currentYear, currentMonth + delta, 1);
+            currentYear = next.getFullYear();
+            currentMonth = next.getMonth();
+            renderCalendar();
+        }
+
+        function isSelectedStayNight(dateStr) {
+            if (!selectedCheckin) return false;
+            if (!selectedCheckout) return dateStr === selectedCheckin;
+            return dateStr >= selectedCheckin && dateStr < selectedCheckout;
+        }
+
+        function findFirstOccupiedNightInRange(checkinStr, checkoutStr) {
+            // Only checks nights [checkinStr, checkoutStr - 1].
+            // checkoutStr itself is morning check-out (12.00 WIB) and is allowed even if booked/DP.
+            let cursor = parseDateKey(checkinStr);
+            const end = parseDateKey(checkoutStr);
+            while (cursor < end) {
+                const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                if (getNightEntry(key).status !== 'available') {
+                    return key;
+                }
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            return null;
+        }
+
+        function renderCalendar() {
+            renderMonthJumpButtons();
+
+            const monthTitle = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+            document.getElementById('calendarMonthTitle').textContent = monthTitle;
+            document.getElementById('monthSummaryLabel').textContent = monthTitle;
+
+            const helperEl = document.getElementById('selectionHelperText');
+            if (!selectedCheckin) {
+                helperEl.textContent = 'Langkah 1: Klik tanggal malam Check-in (14.00 WIB)';
+            } else if (!selectedCheckout) {
+                const nextDayStr = shiftDateKey(selectedCheckin, 1);
+                helperEl.textContent = `Check-in ${formatShortDayMonth(selectedCheckin)} • Klik tanggal Check-out (mis. ${formatShortDayMonth(nextDayStr)})`;
+            } else {
+                helperEl.textContent = `Terpilih: ${formatShortDayMonth(selectedCheckin)} (CI 14.00) → ${formatShortDayMonth(selectedCheckout)} (CO 12.00)`;
+            }
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            // Leading blank cells
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                const spacer = document.createElement('div');
+                spacer.className = 'h-20 sm:h-24 rounded-2xl bg-stone-50/50 border border-dashed border-stone-200/60';
+                grid.appendChild(spacer);
+            }
+
+            const isPickingCheckout = Boolean(selectedCheckin && !selectedCheckout);
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = formatDateKey(currentYear, currentMonth, day);
+                const info = getNightEntry(dateStr);
+
+                const isNightSelected = isSelectedStayNight(dateStr);
+                const isCheckinSelected = dateStr === selectedCheckin;
+                const isCheckoutSelected = dateStr === selectedCheckout;
+                const isValidCheckoutCandidate = isPickingCheckout && dateStr > selectedCheckin && !findFirstOccupiedNightInRange(selectedCheckin, dateStr);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => handleCalendarDateClick(dateStr);
+
+                let classes = 'calendar-cell h-20 sm:h-24 p-1.5 sm:p-2 rounded-2xl border text-left flex flex-col justify-between overflow-hidden ';
+                let statusBadge = '';
+
+                if (isCheckinSelected) {
+                    classes += 'bg-villa-gold text-white border-villa-charcoal shadow-md ring-2 ring-villa-gold/40';
+                    statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CI 14.00</span>`;
+                } else if (isNightSelected) {
+                    classes += 'bg-villa-gold/90 text-white border-villa-charcoal/70 shadow-sm';
+                    statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal/85 text-villa-goldLight">Menginap</span>`;
+                } else if (isCheckoutSelected) {
+                    classes += 'bg-stone-100 text-villa-charcoal border-2 border-dashed border-villa-charcoal shadow-md';
+                    statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`;
+                } else if (info.status === 'booked') {
+                    classes += isAdminMode
+                        ? 'bg-rose-100 border-rose-400 text-rose-950 cursor-pointer'
+                        : (isValidCheckoutCandidate
+                            ? 'bg-rose-50 hover:bg-stone-100 border-rose-300 hover:border-dashed hover:border-villa-charcoal text-rose-950 cursor-pointer'
+                            : 'bg-rose-50/90 border-rose-200 text-rose-900/80');
+                    statusBadge = isValidCheckoutCandidate
+                        ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
+                        : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-rose-200/80 text-rose-900">${isAdminMode && info.label ? escapeHtml(info.label) : 'Terbooking'}</span>`;
+                } else if (info.status === 'dp') {
+                    classes += isAdminMode
+                        ? 'bg-amber-100 border-amber-400 text-amber-950 cursor-pointer'
+                        : (isValidCheckoutCandidate
+                            ? 'bg-amber-50 hover:bg-stone-100 border-amber-300 hover:border-dashed hover:border-villa-charcoal text-amber-950 cursor-pointer'
+                            : 'bg-amber-50 border-amber-300 text-amber-950');
+                    statusBadge = isValidCheckoutCandidate
+                        ? `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-villa-charcoal text-villa-goldLight">CO 12.00</span>`
+                        : `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-amber-200/90 text-amber-950">${isAdminMode && info.label ? escapeHtml(info.label) : 'DP / Pending'}</span>`;
+                } else if (info.isPriceSurge) {
+                    classes += 'bg-amber-50/80 hover:bg-amber-100/80 border-amber-300 text-amber-950 cursor-pointer';
+                    statusBadge = `<span class="block truncate px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-amber-200/80 text-amber-950">${isValidCheckoutCandidate ? 'CO 12.00' : 'Harga High Season'}</span>`;
+                } else {
+                    classes += 'bg-emerald-50/65 hover:bg-emerald-100/80 border-emerald-300/80 text-villa-charcoal cursor-pointer';
+                    statusBadge = `<span class="block truncate text-[9px] sm:text-[10px] font-medium text-emerald-700">${isValidCheckoutCandidate ? 'CO 12.00 / Tersedia' : 'Tersedia'}</span>`;
+                }
+
+                btn.className = classes;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full gap-1">
+                        <span class="text-xs sm:text-sm font-bold">${day}</span>
+                        ${info.isPriceSurge && !isCheckinSelected && !isNightSelected ? '<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Harga High Season"></span>' : ''}
+                    </div>
+                    <div class="w-full space-y-0.5">
+                        ${statusBadge}
+                        ${isAdminMode ? '<span class="block text-[9px] font-semibold text-amber-800">Klik Edit</span>' : ''}
+                    </div>
+                `;
+                grid.appendChild(btn);
+            }
+
+            renderMonthBookingsSummary(daysInMonth);
+        }
+
+        function renderMonthBookingsSummary(daysInMonth) {
+            const listEl = document.getElementById('monthBookingsList');
+            const occupiedNights = [];
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = formatDateKey(currentYear, currentMonth, day);
+                const info = getNightEntry(dateStr);
+                if (info.status !== 'available') {
+                    occupiedNights.push({ dateStr, info });
+                }
+            }
+
+            if (!occupiedNights.length) {
+                listEl.innerHTML = `<div class="col-span-full text-stone-400 italic py-1">Belum ada malam terbooking atau DP pada bulan ini.</div>`;
+                return;
+            }
+
+            // Group consecutive nights with the same status & booking label into clean date ranges
+            const groupedRanges = [];
+            occupiedNights.forEach(item => {
+                const lastGroup = groupedRanges[groupedRanges.length - 1];
+                const expectedNextNight = lastGroup ? shiftDateKey(lastGroup.endNightStr, 1) : null;
+
+                if (
+                    lastGroup &&
+                    expectedNextNight === item.dateStr &&
+                    lastGroup.status === item.info.status &&
+                    lastGroup.label === item.info.label
+                ) {
+                    lastGroup.endNightStr = item.dateStr;
+                    lastGroup.nightCount += 1;
+                } else {
+                    groupedRanges.push({
+                        startNightStr: item.dateStr,
+                        endNightStr: item.dateStr,
+                        nightCount: 1,
+                        status: item.info.status,
+                        label: item.info.label,
+                        note: item.info.note
+                    });
+                }
+            });
+
+            listEl.innerHTML = groupedRanges.map(group => {
+                const isDp = group.status === 'dp';
+                const badgeCls = isDp
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-rose-100 text-rose-900 border-rose-300';
+                const statusText = isDp ? 'DP / Pending' : 'Terbooking';
+                const startDt = parseDateKey(group.startNightStr);
+                const endDt = parseDateKey(group.endNightStr);
+                const dateRangeDisplay = group.nightCount === 1
+                    ? `${startDt.getDate()} ${MONTH_NAMES[startDt.getMonth()].slice(0, 3)} ${startDt.getFullYear()}`
+                    : `${startDt.getDate()}–${endDt.getDate()} ${MONTH_NAMES[endDt.getMonth()].slice(0, 3)} ${endDt.getFullYear()}`;
+                const checkoutDisplay = `CO ${formatShortDayMonth(shiftDateKey(group.endNightStr, 1))} (12.00 WIB)`;
+                const adminPrivateRow = isAdminMode
+                    ? `<div class="truncate text-[11px] font-semibold mt-0.5 opacity-90">${escapeHtml(group.label || '-')}${group.note ? ` • ${escapeHtml(group.note)}` : ''}</div>`
+                    : '';
+
+                return `
+                    <div class="p-2.5 rounded-xl border ${badgeCls} flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold truncate">${dateRangeDisplay} (${group.nightCount} Malam)</div>
+                            <div class="text-[11px] opacity-85 truncate">${checkoutDisplay}</div>
+                            ${adminPrivateRow}
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md bg-white/80 font-bold text-[10px] shrink-0">${statusText}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. DATE SELECTION & NIGHT-BASED VALIDATION
+        // =========================================================================
+        function handleCalendarDateClick(dateStr) {
+            if (isAdminMode) {
+                openAdminModal(dateStr);
+                return;
+            }
+
+            const clickedInfo = getNightEntry(dateStr);
+
+            // Step 1: Choosing Check-in (or starting a fresh range after both dates were selected)
+            if (!selectedCheckin || (selectedCheckin && selectedCheckout)) {
+                if (clickedInfo.status !== 'available') {
+                    const coDateStr = shiftDateKey(dateStr, 1);
+                    const nextNightInfo = getNightEntry(coDateStr);
+                    const statusPublicLabel = clickedInfo.status === 'dp' ? 'DP / Pending' : 'Terbooking';
+                    const nextHint = nextNightInfo.status === 'available'
+                        ? ` Tamu sebelumnya Check-out ${formatShortDayMonth(coDateStr)} pukul 12.00 WIB, Anda bisa Check-in mulai ${formatShortDayMonth(coDateStr)} pukul 14.00 WIB.`
+                        : '';
+                    showToast(`Malam ${formatIndoDate(dateStr)} sudah terisi (${statusPublicLabel}).${nextHint}`);
+                    return;
+                }
+                selectedCheckin = dateStr;
+                selectedCheckout = null;
+                syncInputsFromState();
+                renderCalendar();
+                recalculateCosts();
+                return;
+            }
+
+            // Step 2: Choosing Check-out
+            if (dateStr <= selectedCheckin) {
+                if (clickedInfo.status !== 'available') {
+                    showToast(`Malam ${formatIndoDate(dateStr)} tidak tersedia untuk Check-in.`);
+                    return;
+                }
+                selectedCheckin = dateStr;
+                selectedCheckout = null;
+                syncInputsFromState();
+                renderCalendar();
+                recalculateCosts();
+                return;
+            }
+
+            // Check only stay nights strictly before Check-out date [selectedCheckin, dateStr - 1].
+            // dateStr itself is morning check-out (12.00 WIB) and is allowed even if booked/DP.
+            const occupiedNight = findFirstOccupiedNightInRange(selectedCheckin, dateStr);
+            if (occupiedNight) {
+                showToast(`Tidak dapat melewati malam ${formatIndoDate(occupiedNight)} karena sudah terisi.`);
+                return;
+            }
+
+            selectedCheckout = dateStr;
+            syncInputsFromState();
+            renderCalendar();
+            recalculateCosts();
+        }
+
+        function handleManualDateChange() {
+            const ciVal = document.getElementById('checkinInput').value;
+            const coVal = document.getElementById('checkoutInput').value;
+
+            selectedCheckin = ciVal || null;
+            if (coVal && selectedCheckin && coVal <= selectedCheckin) {
+                selectedCheckout = null;
+                document.getElementById('checkoutInput').value = '';
+                showToast('Tanggal Check-out harus setelah tanggal Check-in.');
+            } else {
+                selectedCheckout = coVal || null;
+            }
+
+            if (selectedCheckin) {
+                const dt = parseDateKey(selectedCheckin);
+                currentYear = dt.getFullYear();
+                currentMonth = dt.getMonth();
+            }
+
+            renderCalendar();
+            recalculateCosts();
+        }
+
+        function syncInputsFromState() {
+            document.getElementById('checkinInput').value = selectedCheckin || '';
+            document.getElementById('checkoutInput').value = selectedCheckout || '';
+        }
+
+        function resetDateSelection() {
+            selectedCheckin = null;
+            selectedCheckout = null;
+            syncInputsFromState();
+            renderCalendar();
+            recalculateCosts();
+        }
+
+        // =========================================================================
+        // 6. COST CALCULATOR & BOOKING SUBMISSION
+        // =========================================================================
+        function computeStayNights() {
+            if (!selectedCheckin || !selectedCheckout || selectedCheckout <= selectedCheckin) {
+                return { nights: [], totalTagihan: 0, hasConflict: false };
+            }
+
+            const nights = [];
+            let totalTagihan = 0;
+            let hasConflict = false;
+
+            let cursor = parseDateKey(selectedCheckin);
+            const end = parseDateKey(selectedCheckout);
+
+            while (cursor < end) {
+                const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                const info = getNightEntry(key);
+                if (info.status !== 'available') {
+                    hasConflict = true;
+                }
+                nights.push({
+                    dateStr: key,
+                    labelDate: formatIndoDate(key),
+                    isPriceSurge: info.isPriceSurge,
+                    price: info.price
+                });
+                totalTagihan += info.price;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            return { nights, totalTagihan, hasConflict };
+        }
+
+        function recalculateCosts() {
+            const { nights, totalTagihan, hasConflict } = computeStayNights();
+            const alertEl = document.getElementById('conflictAlert');
+            const submitBtn = document.getElementById('submitBookingBtn');
+            const listEl = document.getElementById('nightlyBreakdownList');
+            const badgeEl = document.getElementById('totalNightsBadge');
+
+            badgeEl.textContent = `${nights.length} Malam`;
+
+            if (hasConflict) {
+                alertEl.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                alertEl.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            if (!nights.length) {
+                if (selectedCheckin && !selectedCheckout) {
+                    const suggestedCo = formatIndoDate(shiftDateKey(selectedCheckin, 1));
+                    listEl.innerHTML = `<p class="text-stone-700 text-center py-2">Check-in: <strong>${formatIndoDate(selectedCheckin)}</strong>.<br>Klik tanggal Check-out (mis. <strong>${suggestedCo}</strong> untuk 1 malam).</p>`;
+                } else {
+                    listEl.innerHTML = `<p class="text-stone-400 italic py-2 text-center">Pilih tanggal Check-in &amp; Check-out di kalender untuk menghitung biaya.</p>`;
+                }
+            } else {
+                listEl.innerHTML = nights.map((n, idx) => {
+                    const nominalText = n.isPriceSurge && !isAdminMode
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Harga High Season</span>'
+                        : `<span class="font-semibold text-villa-charcoal">${formatRupiah(n.price)}</span>`;
+                    return `
+                        <div class="flex items-center justify-between py-1 border-b border-stone-200/70 last:border-none">
+                            <span>Malam ${idx + 1} (${n.labelDate})</span>
+                            ${nominalText}
+                        </div>
+                    `;
+                }).join('') + `
+                    <div class="flex items-center justify-between pt-1 text-[11px] text-stone-500">
+                        <span>Check-out</span>
+                        <span class="font-medium text-villa-charcoal">${formatIndoDate(selectedCheckout)} (12.00 WIB)</span>
+                    </div>
+                `;
+            }
+
+            const schemeEl = document.querySelector('input[name="paymentScheme"]:checked');
+            const scheme = schemeEl ? schemeEl.value : 'DP';
+            const dpAmount = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.3);
+            const remainingAmount = Math.max(0, totalTagihan - dpAmount);
+
+            document.getElementById('calcTotalTagihan').textContent = formatRupiah(totalTagihan);
+            document.getElementById('calcDpAmount').textContent = formatRupiah(dpAmount);
+            document.getElementById('calcRemainingAmount').textContent = formatRupiah(remainingAmount);
+        }
+
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+
+            const { nights, totalTagihan, hasConflict } = computeStayNights();
+            if (!nights.length) {
+                showToast('Silakan pilih tanggal Check-in dan Check-out terlebih dahulu.');
+                return;
+            }
+            if (hasConflict) {
+                showToast('Tanggal yang dipilih memiliki konflik malam terisi.');
+                return;
+            }
+
+            const guestName = document.getElementById('guestName').value.trim();
+            const guestPhone = document.getElementById('guestPhone').value.trim();
+            const guestDetails = document.getElementById('guestDetails').value.trim();
+            const guestNotes = document.getElementById('guestNotes').value.trim();
+            const scheme = document.querySelector('input[name="paymentScheme"]:checked').value;
+
+            const payNow = scheme === 'LUNAS' ? totalTagihan : Math.round(totalTagihan * 0.3);
+            const balanceDue = Math.max(0, totalTagihan - payNow);
+            const nextStatus = scheme === 'LUNAS' ? 'booked' : 'dp';
+            const statusLabel = scheme === 'LUNAS' ? 'Pembayaran Lunas (100%)' : 'DP 30% (Pelunasan saat Check-in)';
+
+            // Update only actual stay nights [selectedCheckin, selectedCheckout - 1].
+            // Check-out day itself is NOT marked occupied so another guest can check in at 14.00 WIB.
+            nights.forEach(n => {
+                const prev = scheduleData[n.dateStr] || {};
+                scheduleData[n.dateStr] = {
+                    status: nextStatus,
+                    label: `${guestName} (${scheme})`,
+                    note: guestNotes || `${guestDetails} • WA ${guestPhone}`,
+                    customPrice: prev.customPrice ?? null
+                };
+            });
+            writeStoredSchedule(scheduleData);
+
+            const refCode = `INV/HVS/2026/${String(Math.floor(100 + Math.random() * 900))}`;
+            const ciText = `${formatIndoDate(selectedCheckin)} (14.00 WIB)`;
+            const coText = `${formatIndoDate(selectedCheckout)} (12.00 WIB)`;
+
+            document.getElementById('invRefCode').textContent = refCode;
+            document.getElementById('invBodyDetails').innerHTML = `
+                <div class="flex justify-between gap-2"><span>Nama Penyewa:</span><strong class="text-villa-charcoal text-right">${escapeHtml(guestName)}</strong></div>
+                <div class="flex justify-between gap-2"><span>No. WhatsApp:</span><span class="font-medium text-right">${escapeHtml(guestPhone)}</span></div>
+                <div class="flex justify-between gap-2"><span>Tamu / Kendaraan:</span><span class="font-medium text-right">${escapeHtml(guestDetails)}</span></div>
+                <div class="flex justify-between gap-2"><span>Check-in:</span><span class="font-medium text-right">${ciText}</span></div>
+                <div class="flex justify-between gap-2"><span>Check-out:</span><span class="font-medium text-right">${coText}</span></div>
+                <div class="flex justify-between gap-2"><span>Durasi:</span><span class="font-semibold text-right">${nights.length} Malam</span></div>
+                <div class="border-t border-stone-300/80 my-1.5"></div>
+                <div class="flex justify-between gap-2"><span>Total Tagihan:</span><strong class="text-villa-charcoal">${formatRupiah(totalTagihan)}</strong></div>
+                <div class="flex justify-between gap-2"><span>Nominal Bayar (${scheme}):</span><strong class="text-amber-800">${formatRupiah(payNow)}</strong></div>
+                <div class="flex justify-between gap-2"><span>Sisa Pelunasan:</span><span class="font-semibold">${formatRupiah(balanceDue)}</span></div>
+                <div class="flex justify-between gap-2"><span>Status:</span><span class="font-bold text-villa-charcoal">${statusLabel}</span></div>
+                ${guestNotes ? `<div class="pt-1 text-xs text-stone-500">Catatan: ${escapeHtml(guestNotes)}</div>` : ''}
+            `;
+
+            const nightlyBreakdownText = nights
+                .map((n, i) => {
+                    const tarifLabel = n.isPriceSurge && !isAdminMode ? 'Harga High Season' : formatRupiah(n.price);
+                    return `  - Malam ${i + 1} (${n.labelDate}): ${tarifLabel}`;
+                })
+                .join('\n');
+
+            const waMessage = [
+                "Assalamu'alaikum Admin *Hana Villa Syariah*,",
+                "Saya ingin konfirmasi booking villa dengan rincian berikut:",
+                "",
+                `*No. Invoice:* ${refCode}`,
+                `*Penyewa:* ${guestName}`,
+                `*No. WA:* ${guestPhone}`,
+                `*Tamu / Kendaraan:* ${guestDetails}`,
+                `*Check-in:* ${ciText}`,
+                `*Check-out:* ${coText}`,
+                `*Durasi:* ${nights.length} Malam`,
+                "",
+                "*Rincian Tarif:*",
+                nightlyBreakdownText,
+                "",
+                `*Total Tagihan:* ${formatRupiah(totalTagihan)}`,
+                `*Skema Bayar:* ${statusLabel}`,
+                `*Nominal Transfer Sekarang:* ${formatRupiah(payNow)}`,
+                `*Sisa Pelunasan:* ${formatRupiah(balanceDue)}`,
+                "*Rekening Resmi:* Bank BCA 0886358428 a/n ADI WIJAYA",
+                guestNotes ? `*Catatan:* ${guestNotes}` : "",
+                "",
+                "Mohon konfirmasi jadwal & invoice resmi. Terima kasih."
+            ].filter(Boolean).join('\n');
+
+            lastGeneratedSummaryText = [
+                `Hana Villa Syariah — ${refCode}`,
+                `Penyewa: ${guestName} (${guestPhone})`,
+                `Tamu / Kendaraan: ${guestDetails}`,
+                `Check-in: ${ciText}`,
+                `Check-out: ${coText} (${nights.length} Malam)`,
+                `Total Tagihan: ${formatRupiah(totalTagihan)}`,
+                `Bayar (${statusLabel}): ${formatRupiah(payNow)} | Sisa: ${formatRupiah(balanceDue)}`,
+                `Rekening BCA: 0886358428 a/n ADI WIJAYA`
+            ].join('\n');
+
+            document.getElementById('whatsappSendLink').href =
+                `https://wa.me/6285801310877?text=${encodeURIComponent(waMessage)}`;
+
+            document.getElementById('invoiceModal').classList.remove('hidden');
+
+            // Reset date selection after recording booking on calendar
+            selectedCheckin = null;
+            selectedCheckout = null;
+            syncInputsFromState();
+            renderCalendar();
+            recalculateCosts();
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').classList.add('hidden');
+        }
+
+        function copyInvoiceSummary() {
+            if (!lastGeneratedSummaryText) return;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = lastGeneratedSummaryText;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'absolute';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Ringkasan / invoice berhasil disalin ke clipboard.');
+            } catch (err) {
+                showToast('Tidak dapat menyalin otomatis. Silakan salin teks secara manual.');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 7. SECRET ADMIN TRIGGER, PIN AUTH & MANAGEMENT CONTROLS
+        // =========================================================================
+        function handleEmblemTap() {
+            if (isAdminMode) {
+                showToast('Anda sudah berada dalam Mode Admin.');
+                return;
+            }
+            emblemTapCount += 1;
+            clearTimeout(emblemTapTimer);
+            emblemTapTimer = setTimeout(() => {
+                emblemTapCount = 0;
+            }, 3000);
+
+            if (emblemTapCount >= 5) {
+                emblemTapCount = 0;
+                clearTimeout(emblemTapTimer);
+                openAdminLoginModal();
+            }
+        }
+
+        function checkUrlHashForAdmin() {
+            if (window.location.hash && window.location.hash.toLowerCase() === '#admin') {
+                if (!isAdminMode) {
+                    openAdminLoginModal();
+                }
+            }
+        }
+
+        function openAdminLoginModal() {
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('adminPinError').classList.add('hidden');
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('adminPinInput').focus();
+            }, 80);
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            if (window.location.hash && window.location.hash.toLowerCase() === '#admin') {
+                try {
+                    history.replaceState(null, '', window.location.pathname + window.location.search);
+                } catch (err) {}
+            }
+        }
+
+        function submitAdminPinLogin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('adminPinInput').value.trim();
+            if (entered !== getAdminPin()) {
+                document.getElementById('adminPinError').classList.remove('hidden');
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminPinInput').focus();
+                return;
+            }
+
+            isAdminMode = true;
+            closeAdminLoginModal();
+            document.getElementById('adminBanner').classList.remove('hidden');
+            updateCloudStatusIndicators();
+            renderCalendar();
+            showToast('Login Admin berhasil. Klik tanggal mana saja untuk mengedit jadwal atau harga.');
+        }
+
+        function logoutAdminMode() {
+            isAdminMode = false;
+            document.getElementById('adminBanner').classList.add('hidden');
+            closeAdminModal();
+            closeBulkPriceModal();
+            closeAdminSettingsModal();
+            renderCalendar();
+            showToast('Anda telah keluar dari Mode Admin.');
+        }
+
+        function openAdminModal(dateStr) {
+            if (!isAdminMode) return;
+            const info = getNightEntry(dateStr);
+            document.getElementById('adminTargetDate').value = dateStr;
+            document.getElementById('adminModalDateLabel').textContent = `Malam ${formatIndoDate(dateStr)}`;
+            document.getElementById('adminStatusSelect').value = info.status;
+            document.getElementById('adminLabelInput').value = info.label;
+            document.getElementById('adminNoteInput').value = info.note || '';
+            document.getElementById('adminPriceInput').value = info.price;
+            document.getElementById('adminPriceSurgeCheckbox').checked = Boolean(info.isPriceSurge);
+            document.getElementById('adminModal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        function saveAdminDateSettings(event) {
+            event.preventDefault();
+            if (!isAdminMode) return;
+            const dateStr = document.getElementById('adminTargetDate').value;
+            const status = document.getElementById('adminStatusSelect').value;
+            const label = document.getElementById('adminLabelInput').value.trim();
+            const note = document.getElementById('adminNoteInput').value.trim();
+            const priceVal = Number(document.getElementById('adminPriceInput').value);
+            const isPriceSurge = Boolean(document.getElementById('adminPriceSurgeCheckbox').checked);
+
+            scheduleData[dateStr] = {
+                status,
+                label: status === 'available' ? '' : label,
+                note: status === 'available' ? '' : note,
+                customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                isPriceSurge
+            };
+            writeStoredSchedule(scheduleData);
+
+            closeAdminModal();
+            renderCalendar();
+            recalculateCosts();
+            showToast(`Jadwal & tarif malam ${formatIndoDate(dateStr)} berhasil disimpan.`);
+        }
+
+        function openBulkPriceModal() {
+            if (!isAdminMode) return;
+            const defaultStart = formatDateKey(currentYear, currentMonth, 1);
+            const defaultEnd = formatDateKey(currentYear, currentMonth, 7);
+            document.getElementById('bulkStartDate').value = defaultStart;
+            document.getElementById('bulkEndDate').value = defaultEnd;
+            document.getElementById('bulkNightPrice').value = 950000;
+            document.getElementById('bulkPriceSurgeCheckbox').checked = false;
+            document.getElementById('bulkPriceModal').classList.remove('hidden');
+        }
+
+        function closeBulkPriceModal() {
+            document.getElementById('bulkPriceModal').classList.add('hidden');
+        }
+
+        function saveBulkPriceRange(event) {
+            event.preventDefault();
+            if (!isAdminMode) return;
+            const startStr = document.getElementById('bulkStartDate').value;
+            const endStr = document.getElementById('bulkEndDate').value;
+            const priceVal = Number(document.getElementById('bulkNightPrice').value);
+            const isPriceSurge = Boolean(document.getElementById('bulkPriceSurgeCheckbox').checked);
+
+            if (!startStr || !endStr || endStr < startStr) {
+                showToast('Tanggal akhir harus sama atau setelah tanggal awal.');
+                return;
+            }
+
+            let cursor = parseDateKey(startStr);
+            const end = parseDateKey(endStr);
+            let updatedCount = 0;
+
+            while (cursor <= end) {
+                const key = formatDateKey(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+                const prev = scheduleData[key] || { status: 'available', label: '', note: '', customPrice: null, isPriceSurge: false };
+                scheduleData[key] = {
+                    ...prev,
+                    customPrice: Number.isNaN(priceVal) ? null : priceVal,
+                    isPriceSurge
+                };
+                updatedCount += 1;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            writeStoredSchedule(scheduleData);
+            closeBulkPriceModal();
+            renderCalendar();
+            recalculateCosts();
+            showToast(`Tarif & status ${isPriceSurge ? 'Harga High Season ' : ''}diterapkan ke ${updatedCount} malam.`);
+        }
+
+        function openAdminSettingsModal() {
+            if (!isAdminMode) return;
+            document.getElementById('cloudEndpointInput').value = getCloudUrl();
+            document.getElementById('newAdminPinInput').value = '';
+            document.getElementById('adminSettingsModal').classList.remove('hidden');
+        }
+
+        function closeAdminSettingsModal() {
+            document.getElementById('adminSettingsModal').classList.add('hidden');
+        }
+
+        function saveAdminSettings(event) {
+            event.preventDefault();
+            if (!isAdminMode) return;
+            const urlVal = document.getElementById('cloudEndpointInput').value.trim();
+            const newPinVal = document.getElementById('newAdminPinInput').value.trim();
+
+            setCloudUrl(urlVal);
+            if (newPinVal) {
+                setAdminPin(newPinVal);
+            }
+
+            closeAdminSettingsModal();
+            if (urlVal) {
+                pushToCloudEndpoint(true);
+            } else {
+                showToast(newPinVal ? 'PIN Admin baru berhasil disimpan.' : 'Pengaturan disimpan.');
+            }
+        }
+
+        function resetAllScheduleData() {
+            if (!isAdminMode) return;
+            scheduleData = getDefaultSchedule();
+            writeStoredSchedule(scheduleData);
+            resetDateSelection();
+            showToast('Data jadwal 2026 dikembalikan ke data awal.');
+        }
+
+        // =========================================================================
+        // 8. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('hashchange', checkUrlHashForAdmin);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCloudStatusIndicators();
+            renderCalendar();
+            recalculateCosts();
+            checkUrlHashForAdmin();
+            if (getCloudUrl()) {
+                pullFromCloudEndpoint(false);
+            }
+        });
+    </script>
+</body>
+</html>
