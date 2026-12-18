@@ -245,6 +245,7 @@
             </button>
         </div>
 
+        <!-- 12-Column Grid: Left Calendar (7 cols) & Right Calculator + Form (5 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
             <!-- Calendar Panel -->
@@ -472,6 +473,7 @@
                     Salin Ringkasan
                 </button>
                 <a id="whatsappSendLink" href="#" target="_blank" rel="noopener noreferrer"
+                   onclick="commitPendingBookingToCalendar()"
                    class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm text-center shadow transition">
                     Kirim via WhatsApp
                 </a>
@@ -479,7 +481,6 @@
         </div>
     </div>
 
-    <!-- Admin Single-Date Editor Modal -->
     <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
             <div class="flex items-center justify-between border-b border-stone-200 pb-3">
@@ -544,7 +545,6 @@
         </div>
     </div>
 
-    <!-- Admin Bulk Price Range Update Modal -->
     <div id="bulkPriceModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4">
             <div class="flex items-center justify-between border-b border-stone-200 pb-3">
@@ -597,7 +597,6 @@
         </div>
     </div>
 
-    <!-- Admin Cloud Sync & PIN Change Modal -->
     <div id="adminSettingsModal" class="hidden fixed inset-0 z-50 bg-black/65 modal-backdrop flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-stone-200 pb-3">
@@ -700,7 +699,6 @@
 
     <script>
         // =========================================================================
-        // 1. STATE, PIN SECURITY & CLOUD SYNC HELPERS
         // =========================================================================
         const STORAGE_KEY = 'hana_villa_syariah_schedule_state_v7';
         const PIN_STORAGE_KEY = 'hana_villa_syariah_admin_pin_v1';
@@ -721,6 +719,7 @@
         let selectedCheckin = null;  // YYYY-MM-DD (night stay start, CI 14.00 WIB)
         let selectedCheckout = null; // YYYY-MM-DD (checkout morning 12.00 WIB)
         let lastGeneratedSummaryText = '';
+        let pendingBookingPayload = null;
 
         const MONTH_NAMES = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -803,6 +802,8 @@
             updateCloudStatusIndicators();
         }
 
+        // Menormalkan satu entri jadwal dari lokal maupun respons Google Sheets (Jadwal_HVS)
+        // sehingga nilai harga terbaru dari sheet selalu terdeteksi dengan benar.
         function normalizeScheduleEntry(dateKey, rawEntry) {
             const entry = (rawEntry && typeof rawEntry === 'object') ? rawEntry : {};
             const cleanedPrice = parseCleanPrice(
@@ -1322,7 +1323,6 @@
                     ? `${startDt.getDate()} ${MONTH_NAMES[startDt.getMonth()].slice(0, 3)} ${startDt.getFullYear()}`
                     : `${startDt.getDate()}–${endDt.getDate()} ${MONTH_NAMES[endDt.getMonth()].slice(0, 3)} ${endDt.getFullYear()}`;
                 const checkoutDisplay = `CO ${formatShortDayMonth(shiftDateKey(group.endNightStr, 1))} (12.00 WIB)`;
-                // Nama penyewa hanya ditampilkan di Mode Admin; di tampilan publik tetap privat
                 const adminPrivateRow = isAdminMode
                     ? `<div class="truncate text-[11px] font-semibold mt-0.5 opacity-90">${escapeHtml(group.label || '-')}${group.note ? ` • ${escapeHtml(group.note)}` : ''}</div>`
                     : '';
@@ -1549,21 +1549,13 @@
             const nextStatus = scheme === 'LUNAS' ? 'booked' : 'dp';
             const statusLabel = scheme === 'LUNAS' ? 'Pembayaran Lunas' : 'DP 30%';
 
-            nights.forEach(n => {
-                const prev = scheduleData[n.dateStr] || {};
-                const keptPrice = getNightRate(n.dateStr);
-                const keptSurge = normalizeHighSeasonFlag(prev, n.dateStr);
-                scheduleData[n.dateStr] = {
-                    status: nextStatus,
-                    label: `${guestName} (${statusLabel})`,
-                    note: guestNotes || `${guestDetails} • WA ${guestPhone}`,
-                    price: keptPrice,
-                    customPrice: keptPrice,
-                    isPriceSurge: keptSurge,
-                    high_season: keptSurge
-                };
-            });
-            writeStoredSchedule(scheduleData);
+            // Simpan sementara; kalender & cloud baru diperbarui saat tombol "Kirim via WhatsApp" ditekan
+            pendingBookingPayload = {
+                nights: nights.map(n => ({ dateStr: n.dateStr })),
+                nextStatus,
+                label: `${guestName} (${statusLabel})`,
+                note: guestNotes || `${guestDetails} • WA ${guestPhone}`
+            };
 
             const refCode = `INV/HVS/2026/${String(Math.floor(100 + Math.random() * 900))}`;
             const ciText = `${formatIndoDate(selectedCheckin)} (14.00 WIB)`;
@@ -1632,15 +1624,40 @@
                 `https://wa.me/6285801310877?text=${encodeURIComponent(waMessage)}`;
 
             document.getElementById('invoiceModal').classList.remove('hidden');
+        }
+
+        function commitPendingBookingToCalendar() {
+            if (!pendingBookingPayload || !Array.isArray(pendingBookingPayload.nights)) {
+                return;
+            }
+            const { nights, nextStatus, label, note } = pendingBookingPayload;
+            nights.forEach(n => {
+                const prev = scheduleData[n.dateStr] || {};
+                const keptPrice = getNightRate(n.dateStr);
+                const keptSurge = normalizeHighSeasonFlag(prev, n.dateStr);
+                scheduleData[n.dateStr] = {
+                    status: nextStatus,
+                    label,
+                    note,
+                    price: keptPrice,
+                    customPrice: keptPrice,
+                    isPriceSurge: keptSurge,
+                    high_season: keptSurge
+                };
+            });
+            writeStoredSchedule(scheduleData);
+            pendingBookingPayload = null;
 
             selectedCheckin = null;
             selectedCheckout = null;
             syncInputsFromState();
             renderCalendar();
             recalculateCosts();
+            showToast('Jadwal berhasil diperbarui di kalender.');
         }
 
         function closeInvoiceModal() {
+            pendingBookingPayload = null;
             document.getElementById('invoiceModal').classList.add('hidden');
         }
 
@@ -1671,7 +1688,6 @@
         }
 
         // =========================================================================
-        // 6. SECRET ADMIN TRIGGER, PIN AUTH & MANAGEMENT CONTROLS
         // =========================================================================
         function handleEmblemTap() {
             if (isAdminMode) {
@@ -1768,7 +1784,6 @@
             const adminPin = getAdminPin();
             const scriptUrl = getScriptUrl();
 
-            // 1. Bersihkan scheduleData & cache jadwal di localStorage (mempertahankan URL /exec dan PIN admin)
             scheduleData = {};
             window.scheduleData = scheduleData;
             memoryStorageFallback = {};
@@ -1823,6 +1838,7 @@
                             cloudResetOk = false;
                         }
 
+                        // Jalur GET cadangan (?action=sync&payload=...) bila POST tertahan atau perlu konfirmasi GET
                         const sep = scriptUrl.includes('?') ? '&' : '?';
                         const getSyncUrl = `${scriptUrl}${sep}action=sync&payload=${encodeURIComponent(JSON.stringify(resetPayload))}&_t=${Date.now()}`;
                         if (getSyncUrl.length < 7800) {
